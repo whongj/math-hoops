@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>篮球大师 · 数感球场</title><link rel="stylesheet" href="court.css"></head>
+<body>
+<header><a href="../../index.html" id="home">‹　游戏中心</a><strong><span data-ga-copy="title">篮球大师</span> <i data-ga-copy="subtitle">二次函数</i></strong><button id="pause" data-ga-ui="pause">暂停</button><button id="help">玩法</button><button id="sound" aria-label="音效" aria-pressed="false">音效关</button></header>
+<main>
+<nav><div id="levels" aria-label="练习关卡"></div><button id="exam">五局测量</button></nav>
+<div class="board">
+<section>
+<div class="title"><div><small id="stage"></small><h1 id="name"></h1></div><b id="counter" data-ga-hud></b></div>
+<div id="court" data-ga-world data-ga-art-stage><canvas aria-label="篮球场，可拖动亮色顶点，或使用下方参数控件瞄准"></canvas><div id="badge"></div><div id="splash" data-ga-feedback></div></div>
+<div id="tip" data-ga-prompt data-ga-goal aria-live="polite"></div>
+</section>
+<aside>
+<div class="row"><strong>弧线控制</strong><button id="reset" data-ga-action="reset-aim">还原参数</button></div>
+<div id="formula"></div><p id="condition"></p>
+<div id="knobs"></div>
+<div id="actions"><button id="shoot" data-ga-action="shoot">投 篮　↗</button><button id="replay" hidden>回放</button></div><p id="foot"></p>
+</aside></div>
+<div id="ledger"><span id="storage"></span><button id="save" hidden>导出匿名记录 ↓</button></div>
+</main>
+<dialog id="modal"><article></article><form method="dialog"><button>关闭</button></form></dialog>
+<script src="rules.js"></script><script src="view.js"></script><script src="play.js"></script>
+</body></html>
