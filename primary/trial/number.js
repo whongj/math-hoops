@@ -36,20 +36,24 @@
           })+label(130,301,veg)+box(253,211,360,110,ink)+
           label(433,250,`估价  ${estimate} 元`,26,gold)+label(433,295,locked?`已付  ${cash(paid)} 元`:'请先记下估价',26,paper)
         return {art,readout:locked?`估价 ${estimate} 元，已付 ${cash(paid)} 元`:`秤上 ${weight/10} 千克，估价 ${estimate} 元`,
-          buttons:locked?[['big','付 5 元'],['yuan','付 1 元'],['jiao','付 1 角'],['fen','付 1 分'],['clear','收回钱款'],['back','重新估价']]:
-            [['left','左移一格',weight===0],['right','右移一格',weight===30],['jump','右移十格',weight>20],['more','估价加 5 元'],['up','估价加 1 元'],['down','估价减 1 元',!estimate],['lock','记下估价']]}
+          buttons:locked?[['big','付 5 元',paid>9500],['yuan','付 1 元',paid>9900],['jiao','付 1 角',paid>9990],['fen','付 1 分',paid>=10000],['clear','收回钱款'],['back','重新估价']]:
+            [['left','左移一格',weight===0],['right','右移一格',weight===30],['jump','右移十格',weight>20],['more','估价加 5 元',estimate>95],['up','估价加 1 元',estimate>=100],['down','估价减 1 元',!estimate],['lock','记下估价']]}
       },
       act(id){
         if(locked){
           if(id==='back') {locked=false; paid=0}
           else if(id==='clear') paid=0
-          else if(['big','yuan','jiao','fen'].includes(id)) paid=Math.min(9999,paid+({big:500,yuan:100,jiao:10,fen:1})[id])
+          else {
+            const amount=({big:500,yuan:100,jiao:10,fen:1})[id]
+            if(paid+amount<=10000) paid+=amount
+          }
           return
         }
         if(id==='left' && weight) weight--
         if(id==='right' && weight<30) weight++
         if(id==='jump' && weight<=20) weight+=10
-        if(id==='up'||id==='more') estimate=Math.min(99,estimate+(id==='more'?5:1))
+        if(id==='up'&&estimate<100) estimate++
+        if(id==='more'&&estimate<=95) estimate+=5
         if(id==='down' && estimate) estimate--
         if(id==='lock'){
           if(weight!==target) return '重量还没对准订单，先挪动秤砣。'
@@ -172,15 +176,15 @@
             return tap('plate'+i,dot(x,196,55,teal)+pie(x,196,46,cuts,plates[i])+label(x,278,`${i+1} 盘·${plates[i]} 块`,21))
           })+box(30,290,580,45,ink)+label(320,322,`每人标牌    ${num}/${den} 张     ${cash(decimal)} 张`,26,paper)
         return {art,readout:`余 ${left()} 块，各盘 ${plates.join('、')} 块。分数 ${num}/${den}，小数 ${cash(decimal)}。`,
-          buttons:[['cut','多切一等份并收回（到 8 循环）'],['collect','收回所有饼'],...plates.map((p,i)=>['plate'+i,`${i+1} 盘加一块`,!left()||p===cuts]),['num','分子 +1'],['den','分母 +1'],['ten','小数 +0.1',decimal>90],['five','小数 +0.05',decimal>95],['erase','擦掉标牌']]}
+          buttons:[['cut','多切一等份并收回（到 8 循环）'],['collect','收回所有饼'],...plates.map((p,i)=>['plate'+i,`${i+1} 盘加一块`,!left()||p===cuts]),['num','分子 +1',num>=12],['den','分母 +1',den>=12],['ten','小数 +0.1',decimal>90],['five','小数 +0.05',decimal>95],['erase','擦掉标牌']]}
       },
       act(id){
         if(id==='cut') cuts=turn(cuts,8,1)
         if(id==='collect'||id==='cut') plates.fill(0)
         const i=Number(id.slice(5))
         if(id.startsWith('plate') && left() && plates[i]<cuts) plates[i]++
-        if(id==='num') num=turn(num,10)
-        if(id==='den') den=turn(den,10,1)
+        if(id==='num'&&num<12) num++
+        if(id==='den'&&den<12) den++
         if(id==='ten'&&decimal<=90) decimal+=10
         if(id==='five'&&decimal<=95) decimal+=5
         if(id==='erase'){ num=decimal=0; den=1 }
@@ -257,7 +261,7 @@
           label(60,256,'起点')+label(580,256,'终点')+label(320,256,`金框 ${end-start} 段`)+
           box(135,275,370,55,ink)+label(320,312,`${level?'全程':'剩余'}   ${km} 千米`,28,paper)
         return {art,readout:`金框从第 ${start} 格末到第 ${end} 格末（0 为起点），旗子走了 ${flag}/${parts}，标注 ${km} 千米。`,
-          buttons:[['left','左框向左',!start],['right','左框向右',start+1>=end],['shrink','右框向左',start+1>=end],['grow','右框向右',end===parts],['flag','旗前进一格（循环）'],['five','加 5 千米'],['one','加 1 千米'],['less','减 1 千米',!km]]}
+          buttons:[['left','左框向左',!start],['right','左框向右',start+1>=end],['shrink','右框向左',start+1>=end],['grow','右框向右',end===parts],['flag','旗前进一格（循环）'],['five','加 5 千米',km>95],['one','加 1 千米',km>=100],['less','减 1 千米',!km]]}
       },
       act(id){
         if(id==='left'&&start) start--
@@ -265,7 +269,8 @@
         if(id==='shrink'&&start+1<end) end--
         if(id==='grow'&&end<parts) end++
         if(id==='flag') flag=turn(flag,parts)
-        if(id==='five'||id==='one') km=Math.min(99,km+(id==='five'?5:1))
+        if(id==='one'&&km<100) km++
+        if(id==='five'&&km<=95) km+=5
         if(id==='less'&&km) km--
       },
       check(){

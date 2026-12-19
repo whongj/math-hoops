@@ -258,7 +258,7 @@
         const cases=frontier(cost()-1), best=Math.max(0,...cases.map(v=>v.seats))
         const art=box(8,8,624,147,'#b8e6ee',22)+fleet(47,small,4,mint)+fleet(112,large,7,coral)+
           (cost()?text(320,192,`少花1元 · ${cost()-1}元最多坐${best}人`)+draw(cases.length,i=>{
-            const x=320+(i-(cases.length-1))*34
+            const x=320+(i-(cases.length-1)/2)*96
             return box(x-31,212,62,109,cases[i].seats===best?gold:paper)+text(x,241,`大${i}`,20)+text(x,273,`小${cases[i].little}`,20)+text(x,307,`${cases[i].seats}座`,19)
           }):text(320,244,'调船后，对比更低预算的载客上限'))
         return {art,readout:`小船 ${small} 艘，大船 ${large} 艘。${seats()} 座，${cost()} 元，${seats()<n?'还差'+(n-seats())+'座':'空'+(seats()-n)+'座'}。`,buttons:[...pair('s','小船',small,5),...pair('b','大船',large,5)]}

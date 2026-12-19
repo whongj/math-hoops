@@ -7,7 +7,7 @@
   const scenes = [
     {slug:'festival',name:'北京校园科技节',years:'5',topic:'校园科技节 / 故宫文创礼盒配送',action:'整理器材或打包纪念品，提交一套配送方案。'},
     {slug:'run',name:'北京校园跑',years:'6',topic:'校园跑 / 北京研学团物资采购',action:'为运动员或研学团准备物资，提交整单采购方案。'}
-  ].map(item=>({...item,group:'综合挑战',type:'综合挑战',status:item.slug==='run'?'试玩中':'可玩',prior:'可以直接试，提交后再看建议'}))
+  ].map(item=>({...item,group:'综合挑战',type:'综合挑战',status:'可玩',prior:'可以直接试，提交后再看建议'}))
   const topics = [
     ...primaryMap.map(r=>({...r,type:({课内:'课内',经典:'经典应用',拓展:'思维拓展'})[r.kind]})),
     ...scenes,

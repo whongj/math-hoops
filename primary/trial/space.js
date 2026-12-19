@@ -33,14 +33,15 @@
       goal:`底杆 ${base} 厘米，左杆 ${left} 厘米。调右杆围成顶角为直角的骨架，再补${level===2?'左下角':'右下角'}。另两角为 ${known.join('°、')}°（角度取整）。`,
       hint:'两短杆拉直还得比底杆长。看顶角量角器，再用 180° 减去两个已知角。',
       view(){
-        const scale=340/base, dx=(base*base+left*left-right*right)/(2*base)
-        const x=150+dx*scale, y=236-Math.sqrt(Math.max(0,left*left-dx*dx))*scale
+        const scale=Math.min(340/base,170/left), origin=320-base*scale/2, end=640-origin
+        const dx=(base*base+left*left-right*right)/(2*base)
+        const x=origin+dx*scale, y=236-Math.sqrt(Math.max(0,left*left-dx*dx))*scale
         const apex=Math.round(Math.acos(clamp((left*left+right*right-base*base)/(2*left*right),-1,1))*180/Math.PI)
         const art=label(320,34,fits()?`量角器 · 顶角 ${apex}°`:'两杆拉成直线')+
-          path('M490 236 q65 12 47 46 t63 33','none',ink,4)+path('M522 272l30 -12 -4 27Z',coral)+
-          path(`M150 236 L${x} ${y} L490 236Z`,gold,ink,7)+
-          path(`M${x} ${y} L490 236`,'none',coral,7)+
-          dot(150,236,8,jade)+dot(490,236,8,jade)+dot(x,y,9,paper)+
+          path(`M${end} 236 q65 12 47 46 t63 33`,'none',ink,4)+path(`M${end+32} 272l30 -12 -4 27Z`,coral)+
+          path(`M${origin} 236 L${x} ${y} L${end} 236Z`,gold,ink,7)+
+          path(`M${x} ${y} L${end} 236`,'none',coral,7)+
+          dot(origin,236,8,jade)+dot(end,236,8,jade)+dot(x,y,9,paper)+
           label(80,168,'左 '+left)+label(555,168,'右 '+right)+label(320,275,'底 '+base)+label(320,319,'填入角度 '+angle+'°')
         return {art,readout:`右杆 ${right} 厘米，填写的角为 ${angle}°。`,
           buttons:[...dial('rod','右杆',right,base,base-left),...dial('deg','1°',angle,179,1),['ten','加 10°',angle>169],['back','减 10°',angle<=10]]}
