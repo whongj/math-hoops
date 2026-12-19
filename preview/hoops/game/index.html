@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN" data-ga-state="ready" data-ga-flow="off"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>篮球大师 · 数感球场 · 抢先体验版</title><link rel="stylesheet" href="court.css"></head>
+<body>
+<header><a href="../../index.html" id="home" aria-label="返回游戏中心">‹ 首页</a><strong data-ga-copy="title">篮球大师</strong><button id="menu">关卡</button><button id="help">玩法</button><button id="sound" aria-label="音效" aria-pressed="false">静音</button><button id="pause" data-ga-ui="pause">暂停</button></header>
+<main>
+<section id="court" data-ga-world data-ga-art-stage>
+<canvas aria-label="篮球场，可拖动绿色顶点，或使用参数控件瞄准"></canvas>
+<div class="title"><b id="stage"></b><h1 id="name"></h1><b id="counter" data-ga-hud="status"></b></div>
+<div id="splash"></div>
+</section>
+<aside>
+<div id="tip" data-ga-prompt data-ga-goal aria-live="polite"></div>
+<div id="formula"></div><div id="condition"></div>
+<div id="knobs"></div>
+<div id="actions"><button id="reset" data-ga-action="reset-aim">还原</button><button id="wait" data-ga-action="wait">观察</button><button id="shoot" data-ga-action="shoot" aria-keyshortcuts="Space">投篮</button><button id="replay" hidden>回放</button></div>
+<button data-ga-ui="reset" id="restart" hidden>重开训练</button><details id="history" hidden><summary>战绩</summary><ol data-ga-history></ol></details>
+<div id="ledger"><span id="storage"></span><button id="save" hidden>导出匿名记录 ↓</button></div>
+</aside>
+</main>
+<dialog id="opening"><small data-ga-copy="subtitle">二次函数</small><h2>篮球大师</h2>
+<p>让球越过防守，下降入筐。六关全中即获胜。</p>
+<p>前两关可以拖动绿色顶点，之后改用参数。出手高度固定为 2 米，篮筐高 3 米。</p>
+<p>首关不限球。之后用完本关球数可重试。决胜关限三球，隐藏预瞄。</p>
+<button id="start" data-ga-ui="start">开始训练</button></dialog>
+<dialog id="select"><h2>选择训练</h2><div id="levels" aria-label="练习关卡"></div>
+<button id="drills">连题特训</button><button id="exam">五局测量</button><form method="dialog"><button>返回</button></form></dialog>
+<dialog id="drill"><article></article><button id="leave">退出特训</button></dialog>
+<dialog id="modal"><article></article><form method="dialog"><button>关闭</button></form></dialog>
+<script src="ga-kernel.js"></script><script src="rules.js"></script><script src="view.js"></script><script src="play.js"></script>
+</body></html>

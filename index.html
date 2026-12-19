@@ -10,6 +10,7 @@ h2{font-size:28px;margin:0}.row{margin:36px 0 16px}button,input,select{font:inhe
 @media(max-width:630px){.tile{min-height:192px;padding:14px 10px;justify-content:start;border-radius:18px}.tile span{font-size:11px}.tile b{font-size:21px;margin-top:3px}.tile svg,.tile.hero img{bottom:0;right:0;width:76%;height:57%;object-fit:cover}.tile em{position:absolute;bottom:12px;left:9px;padding:7px 10px;font-size:12px}.tile.hero img{object-position:61% 50%}.row{margin-top:24px}.tile svg{right:1%}}
 </style>
 <main><header><b><i class=logo>ƒ</i>数感球场</b><small>初中数学游戏中心</small></header>
+<a href="preview/" style="display:block;padding:18px;margin-bottom:18px;border-radius:16px;background:#133145;color:#fff;text-decoration:none"><b>抢先体验 · 七至九年级 47 款数学游戏 →</b><br><small>测试中，部分关卡与触控操作仍在调整。下方四款保留原版。</small></a>
 <section class=games>
 <a class="tile hero" href="hoops/game/index.html"><img src="cover.svg" alt=""><span>九年级　/　二次函数</span><b>篮球大师</b><em>抛物线投篮　↗</em></a>
 <a class="tile scales" href="balance/game/index.html"><svg viewBox="0 0 200 160"><path d="M95 35h10l8 97h-26zM54 142l15-16h62l15 16z" fill="#ef9d57"/><path d="M26 54L174 22" stroke="#ffdb77" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="38" r="12" fill="#fff0b0"/><path d="M2 102L26 54L50 102M150 70L174 22L198 70" stroke="#ffe29e" stroke-width="3" fill="none"/><path d="M0 102a26 23 0 0 0 52 0M148 70a26 23 0 0 0 52 0" fill="#ffbc60"/><rect x="14" y="78" width="24" height="24" rx="4" fill="#89dbf4"/><text x="21" y="96" font-size="20">x</text><circle cx="174" cy="59" r="11" fill="#ffca72"/></svg><span>七年级　/　一元一次方程</span><b>天平密室</b><em>解开机关　↗</em></a>
@@ -18,15 +19,16 @@ h2{font-size:28px;margin:0}.row{margin:36px 0 16px}button,input,select{font:inhe
 </section>
 <div class=row><h2>三年知识地图</h2><input type=search placeholder="搜索知识点" aria-label="搜索知识点"></div>
 <nav><div id=grades></div><select aria-label="选择专题"><option value="">全部专题</option></select></nav>
-<div id=count role=status></div><section id=list></section><footer><p>目录依照<a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf#page=23">义务教育数学课程标准（2022 年版）第四学段</a>整理。年级为建议学习顺序，教材进度可能有差异。规划中的条目可以查看玩法构想。</p>数感球场 · 02　/　篮球测量记录仅保存在当前浏览器。其他三款刷新后重开。</footer></main>
+<div id=count role=status></div><section id=list></section><footer><p>目录依照<a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf#page=23">义务教育数学课程标准（2022 年版）第四学段</a>整理。年级为建议学习顺序，教材进度可能有差异。标有「抢先体验」的游戏仍在测试中。</p>数感球场 · 02　/　篮球测量记录仅保存在当前浏览器。其他三款刷新后重开。</footer></main>
 <script src="catalog.js"></script><script>
+const previews={"极地补给": "polar", "温控实验室": "thermo", "星际信标": "beacon", "货箱分拣": "cargo", "天平密室": "balance", "造景师": "garden", "动物救援": "rescue", "升降梯": "lift", "光路修复": "optics", "轨道校准": "rail", "漂移拼板": "drift", "港口导航": "harbor", "海岛普查": "island", "车站分流": "station", "摊主日记": "stall", "山谷支架": "valley", "双翼工坊": "wings", "推理法庭": "court", "镜湖古镇": "mirror", "泉眼定位": "spring", "温室扩建": "greenhouse", "地砖拼图": "tiles", "水流合并": "stream", "渡船竞速": "ferry", "晶石合成": "crystal", "造桥大师": "bridge", "伸缩舞台": "stage", "窗格大师": "window", "潮汐旅行": "tide", "铁路设计师": "railway", "乐队选曲": "music", "接力教练": "relay", "节水管家": "water", "花园围栏": "fence", "篮球大师": "hoops", "拱门车队": "arch", "齿轮星盘": "orbit", "环湖灯塔": "beaconlake", "环城列车": "circle", "纸艺工坊": "cone", "概率游乐场": "chance", "种子研究所": "seed", "匀速运输": "freight", "古堡测绘": "castle", "山顶观测站": "peak", "仓库复原": "depot", "球场规划师": "arena"};
 const games={'篮球大师':'hoops','天平密室':'balance','造桥大师':'bridge','概率游乐场':'chance'};const find=s=>document.querySelector(s),group=find('select'),q=find('input'),grades=['全部','七年级','八年级','九年级'];let grade=0
 for(let f of new Set(catalog.map(r=>r[1]))){const g=document.createElement('optgroup');g.label=f;for(let t of new Set(catalog.filter(r=>r[1]===f).map(r=>r[2])))g.append(new Option(t,t));group.append(g)}
 grades.forEach((g,i)=>{let b=document.createElement('button');b.textContent=g;b.onclick=()=>{grade=i;render()};find('#grades').append(b)})
 function render(){
 document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===grade)))
 const rows=catalog.filter(r=>(!grade||Number(r[0])===grade+6)&&(!group.value||r[2]===group.value)&&r.join(' ').includes(q.value.trim())).sort((a,b)=>Number(!!games[b[5]])-Number(!!games[a[5]]))
-find('#count').textContent=rows.length?rows.length+' 个主题　·　'+rows.filter(r=>games[r[5]]).length+' 款可玩':'没有匹配的主题，试试清空搜索或切换年级。'
-find('#list').innerHTML=rows.map(([y,f,t,k,p,n,r])=>{const live=games[n];return '<article class="'+(live?'live':'')+'"><div><small>'+grades[y-6]+' / '+t+'</small>'+(live?'<a href="'+live+'/game/index.html">开玩 ↗</a>':'<span>规划中</span>')+'</div><b>'+k+'</b><p>《'+n+'》'+r+'</p><small>先修 · '+p+'</small></article>'}).join('')}
+find('#count').textContent=rows.length?rows.length+' 个主题　·　'+rows.filter(r=>previews[r[5]]).length+' 款可抢先体验':'没有匹配的主题，试试清空搜索或切换年级。'
+find('#list').innerHTML=rows.map(([y,f,t,k,p,n,r])=>{const live=games[n];return '<article class="'+(live?'live':'')+'"><div><small>'+grades[y-6]+' / '+t+'</small>'+(live?'<a href="'+live+'/game/index.html">开玩 ↗</a>':'<a href="preview/'+previews[n]+'/game/index.html">抢先体验 ↗</a>')+'</div><b>'+k+'</b><p>《'+n+'》'+r+'</p><small>先修 · '+p+'</small></article>'}).join('')}
 q.oninput=group.onchange=render;render()
 </script></html>
