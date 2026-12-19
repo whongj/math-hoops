@@ -47,6 +47,6 @@ window.primaryMap = (() => {
     const [id,years,kind,level,pages,topic,prior,name,action,rule,error,transfer]=line.split('|')
     const group=groups[[8,16,26,31,39].findIndex(last=>Number(id)<=last)]
     const slug=({'03':'orchard','13':'pigment','21':'warehouse','30':'market'})[id]
-    return {id,years,group,kind,level:Number(level),pages,topic,prior,name,action,rule,error,transfer,slug,status:slug?'可玩':'规划中'}
+    return {id,years,group,kind,level:Number(level),pages,topic,prior,name,action,rule,error,transfer,slug:slug||'trial-'+id,status:slug?'可玩':'试玩中'}
   })
 })()

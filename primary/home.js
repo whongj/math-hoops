@@ -7,7 +7,7 @@
   const scenes = [
     {slug:'festival',name:'北京校园科技节',years:'5',topic:'校园科技节 / 故宫文创礼盒配送',action:'整理器材或打包纪念品，提交一套配送方案。'},
     {slug:'run',name:'北京校园跑',years:'6',topic:'校园跑 / 北京研学团物资采购',action:'为运动员或研学团准备物资，提交整单采购方案。'}
-  ].map(item=>({...item,group:'综合挑战',type:'综合挑战',status:'可玩',prior:'可以直接试，提交后再看建议'}))
+  ].map(item=>({...item,group:'综合挑战',type:'综合挑战',status:item.slug==='run'?'试玩中':'可玩',prior:'可以直接试，提交后再看建议'}))
   const topics = [
     ...primaryMap.map(r=>({...r,type:({课内:'课内',经典:'经典应用',拓展:'思维拓展'})[r.kind]})),
     ...scenes,
@@ -50,7 +50,7 @@
     const t=topics.find(t=>t.slug===slug)
     const challenge=t.type==='综合挑战'
     const img=slug==='hoops'?'<img src="cover.svg" alt="">':'<svg viewBox="0 0 200 160" aria-hidden="true">'+art[slug]+'</svg>'
-    return `<a class="tile ${slug}" href="${slug}/game/index.html">${img}<span>${gradeName(+t.years)}　/　${challenge?t.type:t.subject||'专项游戏'}</span><b>${t.name}</b>${t.subject?'':'<small>'+subtitle+'</small>'}<em>${challenge?'去挑战':'开玩'}　↗</em></a>`
+    return `<a class="tile ${slug}" href="${slug}/game/index.html">${img}<span>${gradeName(+t.years)}　/　${challenge?t.type:t.subject||'专项游戏'}</span><b>${t.name}</b>${t.subject?'':'<small>'+subtitle+'</small>'}<em>${t.status==='试玩中'?'试玩中':challenge?'去挑战':'开玩'}　↗</em></a>`
   }
 
   if(location.protocol==='file:')el('profile-tip').textContent='离线打开仅供练习。'
@@ -82,7 +82,8 @@
   }catch{reset()}
   function card(t){
     const year=t.years==='56'?'五、六年级':gradeName(+t.years)
-    const live=t.status==='可玩'
+    const live=!!t.slug
+    const url=t.slug?.startsWith('trial-')?`trial/index.html?id=${t.id}`:`${t.slug}/game/index.html`
     const challenge=t.type==='综合挑战'
     const meta=t.id?`${t.id} · ${t.type} · ${levels[t.level]}`:t.subject||t.type
     const more=t.id?`<details><summary>玩法、易错点与依据</summary>
@@ -92,7 +93,7 @@
     return `<article class="${live?'live':''}"><div class="row"><small>${year} · ${meta}</small><small>${t.status}</small></div>
       <h3>${t.name}</h3><b>${t.topic}</b><p>${t.action}</p>
       <small>${challenge?'':'先修 · '}${t.prior}</small>${more}
-      ${live?`<div class="links"><a href="${t.slug}/game/index.html" aria-label="开玩 · ${t.name}">${challenge?'选情境':'开玩'} ↗</a>${challenge?`<a href="${t.slug}/game/index.html?scene=B">直达情境 B ↗</a>`:''}</div>`:''}</article>`
+      ${live?`<div class="links"><a href="${url}" aria-label="开玩 · ${t.name}">${challenge?'选情境':t.status==='试玩中'?'去试玩':'开玩'} ↗</a>${challenge?`<a href="${t.slug}/game/index.html?scene=B">直达情境 B ↗</a>`:''}</div>`:''}</article>`
   }
   function render(){
     const {year,model,kind,state,query}=Object.fromEntries(filters.map(k=>[k,el(k).value]))
@@ -107,7 +108,7 @@
     const rows=topics.filter(t=>byYear(t)&&(!model||[t.group,t.subject].includes(model))&&(!kind||t.type===kind||(kind==='专项游戏'&&t.id&&t.slug))&&(!state||t.status===state)&&Object.values(t).join(' ').includes(query.trim()))
       .sort((a,b)=>Number(!!b.slug)-Number(!!a.slug))
     const total=rows.filter(t=>t.type!=='综合挑战').length
-    el('count').textContent=rows.length?total+' 个主题'+(rows.length>total?' · '+(rows.length-total)+' 款综合挑战':'')+' · '+new Set(rows.map(t=>t.slug).filter(Boolean)).size+' 款可玩':'没有匹配结果，试试清空筛选。'
+    el('count').textContent=rows.length?total+' 个主题'+(rows.length>total?' · '+(rows.length-total)+' 款综合挑战':'')+' · '+new Set(rows.map(t=>t.slug).filter(Boolean)).size+' 款可进入（含 '+rows.filter(t=>t.status==='试玩中').length+' 款试玩中）':'没有匹配结果，试试清空筛选。'
     el('list').innerHTML=rows.map(card).join('')
   }
   for(const k of filters)el(k).oninput=render
