@@ -1,0 +1,186 @@
+;(()=>{
+// Shared notation. All quantities live in the subject modules.
+const {abs,round,min,max,floor,ceil,sqrt,pow,hypot}=Math
+const signed=x=>x>0?'+'+x:String(x)
+const near=(a,b)=>abs(a-b)<1e-7
+const fmt=x=>typeof x==='number'?String(+x.toFixed(3)):String(x)
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>i+a)
+const dial=(title,options,unit='')=>[title,options,unit]
+const outcome=(ok,reading,pass,miss)=>({ok,reading,pass,miss})
+const stage=(title,brief,dials,hint,data)=>({title,brief,dials,hint,...data})
+const drill=(a,b,problem,reading,check,feedback)=>({a,b,problem,reading,evaluate:(q,id)=>({ok:check(q,id),feedback:feedback(q)})})
+// The two factory legs meet at the upper hinge. Boards carry their real
+// lengths. In stages 3–6 the base angles on the plan fix the upper angle too.
+const trusses=[
+ ['溪上第一跨',3,5,[],[[1,4,8,9]],'第三边要大于两边之差，还要小于两边之和。'],
+ ['落石缺口',4,9,[],[[15,5,8,13]],'正好拉成直线不能支撑桥面。'],
+ ['检修三脚架',3,4,[37,53],[[1,5,7],[45,100,90]],'两个标记底角约为 37° 和 53°。三个内角和是 180°。'],
+ ['等边瞭望台',6,6,[60,60],[[12,13,6],[90,60,120]],'三根等长时每个内角都一样。'],
+ ['高空吊架',5,12,[23,67],[[7,13,17],[80,90,100],[80,100,90]],'顶角的外角等于另外两个内角之和。'],
+ ['峡谷合龙',7,8,[32,28],[[1,15,13],[60,90,120],[90,60,120]],'先用角和求顶角，延长一边后检查邻补角。']
+]
+const levels=trusses.map(([title,a,b,base,opts,hint])=>stage(title,'支腿 '+a+' 和 '+b+' 米'+(base.length?'，两底角约 '+base.join('°、')+'°':'，横梁要能合拢'),opts.map((a,j)=>dial(['横梁','顶角','外角'][j],a,j?'°':'米')),hint,{a,b,base}))
+function model(a,b,c){
+ const closes=abs(a-b)<c&&c<a+b
+ const x=(a*a+c*c-b*b)/(2*c)
+ return {closes,x,y:closes?sqrt(a*a-x*x):0}
+}
+window.Expedition={version:'1.6.6',fieldFirst:true,denseLights:true,numberFeedback:true,retryLabels:true,clearReadings:true,reviewBeforeSubmit:true,
+ title:'山谷支架',goal:'拼成稳固的三角支架',intro:'点横梁换木料。两根支腿要能接上，不能压成直线。后续还要按底角图纸锁住顶角和外角。',go:'落钩固定',
+ open:'点下方横梁换木料',confirm:'换上 4 米横梁',then:'点吊钩固定支架',rule:{leg:3},flip:1,boundary:'3、5、4 能围成三角形。首边换成 1 后，1+4=5 变成直线。',levels,model,
+ preview(l,v){return v.length===1?'点横梁换长度，使支腿相接。点吊钩固定。':v.length===2?'点横梁换长度，点顶角换角度。点吊钩固定。':'点横梁、顶角和外角调节。点吊钩固定。'},
+ test(l,[c,t,e],cfg,i){
+  const a=i?l.a:cfg.leg,b=l.b,m=model(a,b,c),sum=l.base.reduce((x,y)=>x+y,0)
+  const hinge=!sum||sum+t===180&&near(c*c,a*a+b*b-2*a*b*Math.cos(t*Math.PI/180))
+  const ext=e===undefined||e+t===180
+  return outcome(m.closes&&hinge&&ext,min(a+b-c,c-abs(a-b)),'合拢成功，承重结构稳定。',!m.closes?'三边没有围出面积，换横梁。':!hinge?'顶角与底角图纸不合。':'外角和顶角要互补。')
+ },
+ drill:drill('拼接','退回',int=>{const a=int(2,9),b=int(2,9);return {a,b,c:a+b+int(-3,2)}},
+ q=>({...q,total:q.a+q.b,spare:q.a+q.b>q.c,prompt:'支腿 '+q.a+'、'+q.b+' 米，横梁 '+q.c+' 米。能围成三角形吗？'}),
+ (q,id)=>model(q.a,q.b,q.c).closes===(id==='A'),q=>'横梁须严格长于 '+abs(q.a-q.b)+' 且短于 '+(q.a+q.b)+' 米。')
+}
+
+})();
+;(()=>{
+// One scene has one to three manipulable objects. Their settings form a finite
+// design space. The subject's constraint function evaluates the actual state.
+const P=window.Expedition
+const config={...P.rule}
+const levels=P.levels
+const ids=['x','y','z']
+const values=(l,pos)=>l.dials.map((d,i)=>d[1][pos[i]])
+const level=s=>levels[s.i]
+const selected=s=>values(level(s),s.pos)
+const calculation=s=>P.test(level(s),selected(s),config,s.i)
+const position=(l,fn)=>{
+ const out=[]
+ function walk(pos){
+  if(pos.length===l.dials.length){if(fn(values(l,pos)))out.push([...pos]);return}
+  l.dials[pos.length][1].forEach((_,j)=>walk([...pos,j]))
+ }
+ walk([])
+ return out
+}
+function init(i){
+ const l=levels[i]
+ return {i,pos:l.dials.map(()=>0),remaining:[-1,-1,5,6,1,1][i],action:'',end:'',msg:'',reading:null}
+}
+// Distance is measured in reachable forward clicks, with a wrap at each dial.
+// Kept out of the public training observation and the scene.
+const targets=levels.map((l,i)=>position(l,v=>P.test(l,v,config,i).ok))
+const distance=(l,from,to)=>to.reduce((sum,to,j)=>sum+(to-from[j]+l.dials[j][1].length)%l.dials[j][1].length,0)
+const potential=s=>.9/(1+Math.min(...targets[s.i].map(to=>distance(level(s),s.pos,to))))
+const campaignScore=s=>s.i+Number(s.end==='pass')
+const describe=s=>level(s).brief+' '+selected(s).join('，')
+function adjust(s,id){
+ const j=ids.indexOf(id)
+ if(j<0||j>=s.pos.length)throw Error('未知调节器')
+ s.pos[j]=(s.pos[j]+1)%level(s).dials[j][1].length
+}
+const campaign={
+ init:()=>init(0),
+ status:s=>s.end==='pass'&&s.i===5?'won':s.end==='fail'&&s.remaining===0?'lost':'playing',
+ phase:s=>['discover','combine','master'][Math.floor(s.i/2)],
+ progress:s=>(s.i+(s.end==='pass'?.99:s.end?0:potential(s)))/6,
+ actions(s){
+  if(s.end)return s.end==='pass'?[move('next','下一关')]:[move('retry','重试本关')]
+  return [...level(s).dials.map(([name],i)=>move(ids[i],name)),move('go',P.go)]
+ },
+ apply(s,{id}){
+  if(id==='next'||id==='retry'){
+   const left=s.remaining, prior=s.pos
+   Object.assign(s,init(s.i+Number(id==='next')))
+   if(id==='retry'){s.remaining=left;if(s.i>=2)s.pos=prior}
+   return
+  }
+  s.action=id
+  if(id==='go'){
+   const r=calculation(s)
+   s.reading=r.reading
+   s.msg=r.ok?r.pass:r.miss
+   s.end=r.ok?'pass':'fail'
+   if(!r.ok&&s.remaining>0)s.remaining--
+  }else adjust(s,id)
+ },
+ tags(s,{id}){
+  if(s.end||id!=='go')return []
+  return grade(calculation(s).ok)
+ }
+}
+const choices=[{id:'A',label:P.drill.a},{id:'B',label:P.drill.b}]
+const {problem,reading,evaluate}=P.drill
+window.Trip={init,calculation,selected,targets,values,position,level,ids,distance,config}
+// Six public lessons and a seeded practice ladder use exactly the same maths.
+// Numeric reset is always the original campaign. A descriptor starts a drill.
+const stock=JSON.stringify(config)
+const stateOfRule=()=>({K1:{...config}})
+const changeRule=(rule,key,value)=>{
+ if(rule!=='K1'||!Object.hasOwn(config,key)||typeof value!==typeof config[key])throw Error('无效规则参数')
+ config[key]=value
+}
+const move=(id,label,type=id)=>({id,label,type,idle:id==='wait'})
+const grade=ok=>[ok?'K1:follow':'K1:violate']
+const original={...campaign}
+const current=s=>s.drill?.items[Math.min(s.drill.cursor,s.drill.items.length-1)]
+const drillOutcome=d=>d.cursor<d.items.length?'playing':d.score>=d.target?'won':'lost'
+function exercise(seed,difficulty=2){
+ let state=seed>>>0
+ const random=()=>{
+  state=(state+0x6d2b79f5)>>>0
+  let t=state
+  t=Math.imul(t^(t>>>15),t|1)
+  t^=t+Math.imul(t^(t>>>7),t|61)
+  return ((t^(t>>>14))>>>0)/4294967296
+ }
+ return task({difficulty},random)
+}
+function task({difficulty},random){
+ const [length,target]=[[3,1],[5,3],[8,8]][difficulty-1]
+ const int=(lo,hi)=>lo+Math.floor(random()*(hi-lo+1))
+ return {target,items:Array.from({length},()=>problem(int))}
+}
+function setup(s,{spec}){s.drill={...spec,cursor:0,score:0,feedback:'',reward:0}}
+const service=window.GAME_RULES={
+ init(...args){Object.assign(config,JSON.parse(stock));return original.init(...args)},
+ structureParameters:stateOfRule,setStructureParameter:changeRule,
+ startDrill(s,seed,difficulty){setup(s,{spec:exercise(seed,difficulty)})},
+ status:s=>s.drill?drillOutcome(s.drill):original.status(s),
+ phase:s=>s.drill?'drill':original.phase(s),
+ progress:s=>s.drill?s.drill.score/s.drill.items.length:original.progress(s),
+ actions(s){
+  if(service.status(s)!=='playing')return []
+  if(s.drill)return choices
+  return [...original.actions(s),move('wait','思考一下')]
+ },
+ apply(s,a,tools){
+  if(s.drill){
+   const d=s.drill,{ok,feedback}=evaluate(current(s),a.id)
+   d.feedback=(ok?'正确。':'再想想。')+feedback
+   d.cursor++;d.score+=Number(ok);d.reward=ok?1:-1
+  }else if(a.id!=='wait')original.apply(s,a,tools)
+ },
+ tags(s,a){
+  if(s.drill)return grade(evaluate(current(s),a.id).ok)
+  return a.id==='wait'?[]:original.tags(s,a)
+ },
+ env:{
+  task,setup,
+  observe(s){
+   if(!s.drill)return {prompt:describe(s),question:s.i+1,total:6,target:6,score:campaignScore(s),feedback:s.msg||s.result?.reason||''}
+   const d=s.drill
+   return {...reading(current(s)),question:Math.min(d.cursor+1,d.items.length),total:d.items.length,target:d.target,score:d.score,feedback:d.feedback}
+  },
+  verify(s){const outcome=service.status(s);return {success:outcome==='won',outcome,score:s.drill?s.drill.score:campaignScore(s)}},
+  reward:s=>s.drill?s.drill.reward:service.status(s)==='won'?1:service.status(s)==='lost'?-1:0,
+  counterfactual(s){
+   const variants=[{...s,_rng:s._rng^1},{...s,seed:s.seed^1}]
+   if(s.drill&&s.drill.cursor+1<s.drill.items.length){
+    const copy=JSON.parse(JSON.stringify(s))
+    copy.drill.items[copy.drill.cursor+1]=problem((lo,hi)=>hi)
+    variants.push(copy)
+   }
+   return variants
+  }
+ }
+}
+})()
