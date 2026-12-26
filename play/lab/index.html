@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数学探索馆 · 数感球场</title>
+<link rel="stylesheet" href="style.css"><body><a style="display:block;padding:10px 4%;background:#124844;color:white;font:600 16px/1.5 system-ui" href="../hub/index.html">‹ 一至九年级游戏中心</a><main>
+<header><a href="#" id="home">✳ 数学探索馆</a><button id="history">我的足迹</button></header>
+<div id="notice" role="status"></div>
+<section id="lobby"><div class="banner"><small>数感球场　/　自由探索</small><h1>动手试，换个地方再想一想。</h1><p>选一个任务。可以回头改，也可以先在纸上画。</p></div>
+<nav id="modes"></nav><nav id="grades"></nav><p id="count"></p><div id="list"></div></section>
+<section id="room" hidden><nav><button id="back">‹ 回到选题</button><strong id="step"></strong><button id="restart">重练</button><button id="stop" hidden>中止本题</button></nav>
+<article><small id="badge"></small><h2 id="title"></h2><p id="goal"></p><div id="play"><details><summary>操作帮助</summary>点格子或方向键，或在下方选数、填数。填数后点空白处更新画面。提交前可以撤回；选「看线索」会记入足迹。换题只保留已交方案和线索。</details><div id="stage"></div><div id="controls"></div></div>
+<div id="reflect" hidden><p>先停一下：你发现了什么？什么变了，什么不会变？请先在纸上写、画或向观察者解释，再打开新任务。不要写姓名。</p><label>我的发现（可选）<textarea maxlength="200" id="idea"></textarea></label><label><input type="checkbox" id="said"> 已用纸笔或口述说明</label></div>
+<div id="blind" hidden><p id="interruption" role="status" hidden>这道题曾经打开过或已中断，只作练习，不计独立首次作答。</p><p>只看这张新任务。不查线索，不返回实验。请先自己试。可以口述，由观察者照原话代记。</p><div id="answers"></div><label>怎么想的？可填“另纸”或“口述”，由观察者另记。<textarea id="reason" maxlength="240"></textarea></label><label>此前见过这道题吗？<select id="familiar"><option value="">请选择</option><option>没见过</option><option>见过</option><option>不确定</option></select></label><label>这次有没有得到解题帮助？<select id="assist"><option value="">请选择</option><option>无帮助</option><option>有帮助</option><option>不确定</option></select></label></div>
+<div id="feedback" aria-live="polite"></div><div id="actions"><button id="undo">↶ 撤回</button><button id="hint">看线索</button><button id="submit" class="main">交给我检查</button><button id="next" class="main" hidden>下一关 →</button></div></article></section>
+<dialog id="log"><form method="dialog"><button>关闭 ×</button></form><h2>本机足迹</h2><p>默认只在本页练习。要跨次回看，请开始前创建随机代号，记下代号，使用同一设备、浏览器和网址。代号不是密码。共用设备请隔离浏览器用户。</p><p>切换前先提交当前任务，未交草稿不会保存。</p><nav><button id="create">新建代号</button><button id="resume">输入代号</button><button id="exit">退出代号</button></nav><pre id="records"></pre></dialog>
+<footer>本机版 · 不联网，不排名。请勿输入个人信息。题卡理由需由老师或家长复核。</footer>
+</main><script src="rules.js"></script><script src="games.js"></script><script src="variants.js"></script><script src="olympiad.js"></script><script src="../hub/journey.js" data-game="explore"></script><script src="app.js"></script></body></html>

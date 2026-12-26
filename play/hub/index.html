@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数感球场 · 一至九年级数学游戏中心</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5eb;color:#153c40;font:16px/1.6 system-ui,sans-serif}
+main{width:min(1120px,92%);margin:24px auto 60px}
+a{color:#12655a;text-underline-offset:.22em}
+header{background:#124844;color:white;border-radius:24px;padding:clamp(20px,4vw,48px);position:relative;isolation:isolate;overflow:hidden}
+header svg{position:absolute;right:3%;top:8%;height:85%;z-index:-1}
+header b{color:#ffdf8b;letter-spacing:.12em}
+h1{margin:.2em 0;font-size:clamp(26px,4.5vw,52px);line-height:1.3}
+header p{max-width:62%;margin:.4em 0 0}
+nav,form{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
+nav a{font-weight:650;min-height:44px;padding:9px 0}
+input,button,select{background:white;color:inherit;border:1px solid #9cbcb4;padding:10px;border-radius:12px;font:inherit;min-height:46px;min-width:0;flex:1 1 120px}
+input{flex:3 1 220px}button{cursor:pointer;background:#164e47;color:white;flex:0 1 90px}
+#games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px}
+#games a{display:grid;gap:6px;background:white;border:1px solid #d3e2d8;border-radius:18px;padding:18px;color:#173e3c;text-decoration:none;box-shadow:0 3px 0 #dfebde}
+#games a:hover,#games a:focus-visible{border-color:#167961;background:#effaf5}
+#games b{font-size:21px}#games b:after{content:"↗";float:right;color:#147860}
+small{font-size:14px;color:#296555;font-weight:650}
+#games a[data-kind="奥赛"] small{color:#7b469c}
+#games a[data-kind="试玩"] small{color:#945018}
+#account{padding:12px 16px;background:#e4efe6;border-radius:14px}
+#account>summary{cursor:pointer;font-weight:650}
+#profile-progress:before{content:"五六年级首批六款 · "}
+#games em{font:600 14px system-ui;color:#12655a}
+#played{min-height:0;width:18px;height:18px;vertical-align:middle}
+label{cursor:pointer}
+#filters{margin-bottom:8px}
+@media(max-width:800px){header svg{display:none}header p{max-width:none}}
+@media(max-width:600px){
+ main{margin-top:10px}
+ header{padding:14px 16px;border-radius:18px}
+ header b,header p{font-size:14px}
+ nav{justify-content:space-between;margin:4px 0;gap:6px}
+ #account{font-size:15px;padding:9px 12px}
+ #filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:12px 0 0}
+ #filters input[type=search]{grid-column:span 2}
+ #filters button{grid-column:3;grid-row:1}
+ #filters select,#filters button{font-size:15px;padding:6px}
+ #filters label{grid-column:3;grid-row:3;text-align:right;align-content:center}
+ #count{margin:-28px 0 12px;width:68%;font-size:15px}
+ #games a{gap:4px;padding:14px}
+}
+</style>
+</head>
+<body><main>
+<header>
+<svg viewBox="0 0 300 190" aria-hidden="true"><g transform="rotate(-10 150 95)"><circle cx="78" cy="112" r="61" fill="#f8c859"/><path d="M118 145L190 10L262 145Z" fill="#7cdcb5"/><rect x="179" y="86" width="96" height="96" rx="22" fill="#ff8c68"/><path d="M56 112h44m-22-22v44M206 113l42 42m0-42l-42 42M175 89h30" stroke="#153c40" stroke-width="10" stroke-linecap="round"/></g></svg>
+<b>数感球场　/　一至九年级</b><h1>今天，想挑战什么？</h1><p>117 款开放试玩 · 按年级或知识点选一款</p>
+</header>
+<nav aria-label="分馆与档案"><a href="../lab/index.html">探索馆</a><a href="../../games/primary/index.html#map">五六年级地图</a><a href="../../games/math47/index.html">初中馆</a></nav>
+<details id="account"><summary><span id="progress">游客练习</span> · 管理档案</summary>
+<p>匿名编号只适用于这台设备上的当前浏览器。共用设备请在练习后退出编号。探索馆另选足迹代号时，记录只存入足迹。</p>
+<div id="profile"></div></details>
+<form id="filters">
+<input type="search" id="query" aria-label="游戏名或知识点" placeholder="搜索游戏名、分数、方程…">
+<select id="grade" aria-label="年级"><option value="">全部年级</option></select>
+<select id="kind" aria-label="类型"><option value="">全部类型</option></select>
+<select id="difficulty" aria-label="难度"><option value="">全部难度</option><option>入门</option><option>进阶</option><option>挑战</option></select>
+<label><input id="played" type="checkbox" disabled> 有进度</label>
+<button type="reset">清空</button>
+</form>
+<p id="count" role="status"></p>
+<div id="games"></div>
+<p>难度供选题参考。初中和探索馆记录已通过的关卡。五六年级另有首答档案和试玩进度。直接打开离线文件仅供练习。</p>
+</main>
+<script src="catalog.js"></script>
+<script src="../../games/primary/map.js"></script>
+<script src="progress.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+for(let n=1;n<=9;n++)el('grade').add(new Option(n+' 年级',n))
+for(const kind of new Set(catalogItems.map(t=>t.kind)))el('kind').add(new Option(kind,kind))
+function render(){
+ const list=el('games')
+ list.replaceChildren()
+ for(const t of catalogItems){
+  if(!t.years.includes(el('grade').value)||!t.name.concat(' ',t.topic).includes(el('query').value.trim()))continue
+  if(['kind','difficulty'].some(k=>el(k).value&&t[k]!==el(k).value))continue
+  if(el('played').checked&&!totals.has(t.key))continue
+  const link=document.createElement('a'),meta=document.createElement('small'),name=document.createElement('b')
+  link.href=t.href;link.dataset.kind=t.kind
+  meta.textContent=[...t.years].join('、')+' 年级 · '+t.kind+' · '+t.difficulty
+  name.textContent=t.name
+  link.append(meta,name,document.createTextNode(t.topic))
+  if(totals.has(t.key)){
+   const status=document.createElement('em')
+   status.textContent=progressFor(t)
+   link.append(status)
+  }
+  list.append(link)
+ }
+ el('count').textContent=list.childElementCount?'找到 '+list.childElementCount+' 款游戏':'没有匹配项，试试清空筛选。'
+}
+el('filters').oninput=render
+el('filters').onreset=()=>setTimeout(render)
+el('filters').onsubmit=e=>e.preventDefault()
+window.addEventListener('pageshow',render)
+render()
+</script>
+<script src="../../games/primary/profile.js"></script>
+</body></html>

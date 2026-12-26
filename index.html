@@ -1,37 +1,109 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><title>数感球场 · 初中数学游戏中心</title>
+<html lang="zh-CN">
+<head>
+<base href="./play/hub/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数感球场 · 一至九年级数学游戏中心</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f7f7f1;color:#112423;font:16px/1.55 system-ui,"PingFang SC",sans-serif}main{max-width:1180px;padding:0 28px 48px;margin:auto}header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}header{height:84px}header b{font-size:21px;letter-spacing:-1px}header small,.meta{font:700 12px monospace;letter-spacing:1px}.logo{display:inline-grid;place-items:center;background:#132624;color:#d1fc49;font:italic 900 23px Georgia;width:38px;height:38px;border-radius:13px;margin-right:10px}
-.grade-nav a{padding:8px 12px;border-radius:999px;text-decoration:none;font-weight:700}.grade-nav a:hover{background:#e5f9bb}.hero{display:block;border-radius:26px;position:relative;background:#092e2d;color:white;overflow:hidden;padding:clamp(26px,4vw,56px);isolation:isolate;text-decoration:none}.hero img{position:absolute;width:59%;height:100%;right:0;top:0;object-fit:cover;object-position:60%;z-index:-1}.tag{display:flex;align-items:center;gap:9px;color:#d1ff62;font-weight:700;font-size:14px}.tag:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}h1{font-size:clamp(44px,6vw,78px);line-height:1.12;letter-spacing:-.04em;margin:20px 0 12px}.hero p{max-width:44%;margin:0;color:#dae9e4}.play{display:inline-block;background:#d0fb59;color:#0a2f28;border-radius:50px;padding:14px 24px;font-weight:800;margin-top:30px}.hero:hover .play{background:white}
-h2{font-size:28px;margin:0}.row{margin:36px 0 16px}button,input,select{font:inherit;color:inherit;background:transparent;border:1px solid #cbd5cf;padding:10px 16px;border-radius:14px;min-height:46px;cursor:pointer}input{cursor:text;width:220px}button[aria-pressed=true]{background:#12332d;color:white}nav{flex-wrap:wrap}nav div{display:flex;gap:7px;flex-wrap:wrap}select{padding-right:24px}#count{color:#53645a;font-size:14px;margin:22px 0 12px}#list{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}article{padding:22px 20px;border-radius:19px;background:white;border:1px solid #dfe5dc;display:flex;flex-direction:column}article.live{background:#e5f9bb;border-color:#b8d483}article small{color:#5b6c66;font-size:13px}article span{font-size:12px;color:#566558}article b{font-size:19px;margin-top:16px}article p{color:#42534c;font-size:14px;margin:6px 0 18px;flex:1}article div{display:flex;justify-content:space-between;gap:6px}a{color:inherit}footer{margin-top:24px;font-size:13px;color:#54655a}footer p{max-width:860px}
-@media(max-width:880px){#list{grid-template-columns:repeat(2,1fr)}.hero img{width:53%}}@media(max-width:640px){main{padding:0 14px 36px}header{height:68px}header b{font-size:18px}header small{font-size:11px;letter-spacing:0}.hero{padding:22px 22px 188px;border-radius:20px}.hero img{height:205px;top:auto;bottom:0;width:100%;object-position:65% 48%;mask-image:linear-gradient(transparent,#000 19%)}.hero p{max-width:none;font-size:14px}.play{padding:11px 19px;margin-top:14px}h1{margin:9px 0}.row{margin-top:22px}h2{font-size:21px}input{width:43%;font-size:14px;padding:8px}.row,nav{gap:10px}nav div{width:100%;gap:6px}button{padding:8px 5px;flex:1;font-size:14px}select{width:100%;font-size:14px}#list{grid-template-columns:1fr}#count{margin:12px 0}.logo{width:32px;height:32px}}
- .games{display:grid;gap:14px;grid-template-columns:1fr 1fr}.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;min-height:205px;border-radius:24px;padding:24px 28px;text-decoration:none;color:white;overflow:hidden;isolation:isolate}.tile span{color:#fffddd;font-size:14px;font-weight:600}.tile b{font-size:clamp(25px,3vw,40px);letter-spacing:-1px;margin:4px 0 14px}.tile em{font-size:14px;font-weight:750;font-style:normal;border-radius:22px;padding:9px 17px;background:#fffdea;color:#112c2c}.tile svg,.tile img{position:absolute;right:3%;bottom:0;height:96%;width:44%;object-fit:contain;top:auto;mask-image:none;z-index:-1;transition:transform .28s}.tile:hover svg,.tile:hover img{transform:translateY(-5px)}.tile.hero img{right:0;object-fit:cover;height:100%;object-position:62% 50%}.scales{background:#4a305e}.span{background:#0d6067}.span svg{right:0;width:48%}.bulbs{background:#383375}.hero em{background:#d1fa61}
-@media(max-width:810px){.tile{min-height:173px;padding:18px}.tile span{font-size:12px}.tile svg,.tile img{height:84%;width:42%}.tile b{font-size:24px}.games{gap:10px}}
-@media(max-width:630px){.tile{min-height:192px;padding:14px 10px;justify-content:start;border-radius:18px}.tile span{font-size:11px}.tile b{font-size:21px;margin-top:3px}.tile svg,.tile.hero img{bottom:0;right:0;width:76%;height:57%;object-fit:cover}.tile em{position:absolute;bottom:12px;left:9px;padding:7px 10px;font-size:12px}.tile.hero img{object-position:61% 50%}.row{margin-top:24px}.tile svg{right:1%}}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5eb;color:#153c40;font:16px/1.6 system-ui,sans-serif}
+main{width:min(1120px,92%);margin:24px auto 60px}
+a{color:#12655a;text-underline-offset:.22em}
+header{background:#124844;color:white;border-radius:24px;padding:clamp(20px,4vw,48px);position:relative;isolation:isolate;overflow:hidden}
+header svg{position:absolute;right:3%;top:8%;height:85%;z-index:-1}
+header b{color:#ffdf8b;letter-spacing:.12em}
+h1{margin:.2em 0;font-size:clamp(26px,4.5vw,52px);line-height:1.3}
+header p{max-width:62%;margin:.4em 0 0}
+nav,form{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
+nav a{font-weight:650;min-height:44px;padding:9px 0}
+input,button,select{background:white;color:inherit;border:1px solid #9cbcb4;padding:10px;border-radius:12px;font:inherit;min-height:46px;min-width:0;flex:1 1 120px}
+input{flex:3 1 220px}button{cursor:pointer;background:#164e47;color:white;flex:0 1 90px}
+#games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px}
+#games a{display:grid;gap:6px;background:white;border:1px solid #d3e2d8;border-radius:18px;padding:18px;color:#173e3c;text-decoration:none;box-shadow:0 3px 0 #dfebde}
+#games a:hover,#games a:focus-visible{border-color:#167961;background:#effaf5}
+#games b{font-size:21px}#games b:after{content:"↗";float:right;color:#147860}
+small{font-size:14px;color:#296555;font-weight:650}
+#games a[data-kind="奥赛"] small{color:#7b469c}
+#games a[data-kind="试玩"] small{color:#945018}
+#account{padding:12px 16px;background:#e4efe6;border-radius:14px}
+#account>summary{cursor:pointer;font-weight:650}
+#profile-progress:before{content:"五六年级首批六款 · "}
+#games em{font:600 14px system-ui;color:#12655a}
+#played{min-height:0;width:18px;height:18px;vertical-align:middle}
+label{cursor:pointer}
+#filters{margin-bottom:8px}
+@media(max-width:800px){header svg{display:none}header p{max-width:none}}
+@media(max-width:600px){
+ main{margin-top:10px}
+ header{padding:14px 16px;border-radius:18px}
+ header b,header p{font-size:14px}
+ nav{justify-content:space-between;margin:4px 0;gap:6px}
+ #account{font-size:15px;padding:9px 12px}
+ #filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:12px 0 0}
+ #filters input[type=search]{grid-column:span 2}
+ #filters button{grid-column:3;grid-row:1}
+ #filters select,#filters button{font-size:15px;padding:6px}
+ #filters label{grid-column:3;grid-row:3;text-align:right;align-content:center}
+ #count{margin:-28px 0 12px;width:68%;font-size:15px}
+ #games a{gap:4px;padding:14px}
+}
 </style>
-<main><header><a href="./" style="text-decoration:none"><b><i class=logo>ƒ</i>数感球场</b></a><nav aria-label="年级导航" class="grade-nav"><a href="primary-1-4/">一至四年级</a><a href="primary/">五、六年级</a><a href="math47/">七至九年级</a></nav><small>数学游戏中心</small></header>
-<a href="math47/" style="display:block;padding:18px;margin-bottom:18px;border-radius:16px;background:#193b61;color:#fff;text-decoration:none"><b>初中数学 · 47 款游戏 →</b><br><small>七、八、九年级数学游戏馆。</small></a>
-<a href="primary-1-4/" style="display:block;padding:18px;margin-bottom:18px;border-radius:16px;background:#8b4d2f;color:#fff;text-decoration:none"><b>一至四年级 · 数学探索馆 →</b><br><small>低年级数学专项与综合挑战。</small></a>
-<a href="primary/" style="display:block;padding:18px;margin-bottom:18px;border-radius:16px;background:#165947;color:#fff;text-decoration:none"><b>五、六年级 · 41 款数学游戏 →</b><br><small>39 款专项练习和 2 款综合挑战。进入知识地图选游戏，35 款标为「试玩中」。</small></a>
-<a href="preview/" style="display:block;padding:18px;margin-bottom:18px;border-radius:16px;background:#133145;color:#fff;text-decoration:none"><b>抢先体验 · 七至九年级 47 款数学游戏 →</b><br><small>测试中，部分关卡与触控操作仍在调整。下方四款保留原版。</small></a>
-<section class=games>
-<a class="tile hero" href="hoops/game/index.html"><img src="cover.svg" alt=""><span>九年级　/　二次函数</span><b>篮球大师</b><em>抛物线投篮　↗</em></a>
-<a class="tile scales" href="balance/game/index.html"><svg viewBox="0 0 200 160"><path d="M95 35h10l8 97h-26zM54 142l15-16h62l15 16z" fill="#ef9d57"/><path d="M26 54L174 22" stroke="#ffdb77" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="38" r="12" fill="#fff0b0"/><path d="M2 102L26 54L50 102M150 70L174 22L198 70" stroke="#ffe29e" stroke-width="3" fill="none"/><path d="M0 102a26 23 0 0 0 52 0M148 70a26 23 0 0 0 52 0" fill="#ffbc60"/><rect x="14" y="78" width="24" height="24" rx="4" fill="#89dbf4"/><text x="21" y="96" font-size="20">x</text><circle cx="174" cy="59" r="11" fill="#ffca72"/></svg><span>七年级　/　一元一次方程</span><b>天平密室</b><em>解开机关　↗</em></a>
-<a class="tile span" href="bridge/game/index.html"><svg viewBox="0 0 200 160"><circle cx="118" cy="44" r="34" fill="#ffde90"/><path fill="#84c4ab" d="M0 115L64 47L101 86L165 26L200 66V160H0Z"/><path fill="#225957" d="M0 135L119 72L182 104L200 101V160H0Z"/><path fill="#113b43" d="M0 121H40L32 160H0ZM160 52H200V160H166Z"/><path d="M28 120L170 50" stroke="#fcb14b" stroke-width="12"/><path d="M31 122H158V56" stroke="white" stroke-width="3" fill="none" stroke-dasharray="7 4"/></svg><span>八年级　/　勾股定理</span><b>造桥大师</b><em>跨越峡谷　↗</em></a>
-<a class="tile bulbs" href="chance/game/index.html"><svg viewBox="0 0 200 160"><circle cx="109" cy="79" r="78" fill="#8b83df"/><circle cx="109" cy="79" r="67" fill="#272355"/><circle cx="76" cy="55" r="27" fill="#71cdfd"/><circle cx="132" cy="44" r="25" fill="#ff8b87"/><circle cx="134" cy="102" r="34" fill="#ffc55a"/><circle cx="71" cy="108" r="25" fill="#72eac9"/><text x="111" y="117" fill="#984805" font-size="48">★</text></svg><span>九年级　/　概率与统计</span><b>概率游乐场</b><em>双机试抽　↗</em></a>
-</section>
-<div class=row><h2>三年知识地图</h2><input type=search placeholder="搜索知识点" aria-label="搜索知识点"></div>
-<nav><div id=grades></div><select aria-label="选择专题"><option value="">全部专题</option></select></nav>
-<div id=count role=status></div><section id=list></section><footer><p>目录依照<a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf#page=23">义务教育数学课程标准（2022 年版）第四学段</a>整理。年级为建议学习顺序，教材进度可能有差异。标有「抢先体验」的游戏仍在测试中。</p>数感球场 · 02　/　篮球测量记录仅保存在当前浏览器。其他三款刷新后重开。</footer></main>
-<script src="catalog.js"></script><script>
-const previews={"极地补给": "polar", "温控实验室": "thermo", "星际信标": "beacon", "货箱分拣": "cargo", "天平密室": "balance", "造景师": "garden", "动物救援": "rescue", "升降梯": "lift", "光路修复": "optics", "轨道校准": "rail", "漂移拼板": "drift", "港口导航": "harbor", "海岛普查": "island", "车站分流": "station", "摊主日记": "stall", "山谷支架": "valley", "双翼工坊": "wings", "推理法庭": "court", "镜湖古镇": "mirror", "泉眼定位": "spring", "温室扩建": "greenhouse", "地砖拼图": "tiles", "水流合并": "stream", "渡船竞速": "ferry", "晶石合成": "crystal", "造桥大师": "bridge", "伸缩舞台": "stage", "窗格大师": "window", "潮汐旅行": "tide", "铁路设计师": "railway", "乐队选曲": "music", "接力教练": "relay", "节水管家": "water", "花园围栏": "fence", "篮球大师": "hoops", "拱门车队": "arch", "齿轮星盘": "orbit", "环湖灯塔": "beaconlake", "环城列车": "circle", "纸艺工坊": "cone", "概率游乐场": "chance", "种子研究所": "seed", "匀速运输": "freight", "古堡测绘": "castle", "山顶观测站": "peak", "仓库复原": "depot", "球场规划师": "arena"};
-const games={'篮球大师':'hoops','天平密室':'balance','造桥大师':'bridge','概率游乐场':'chance'};const find=s=>document.querySelector(s),group=find('select'),q=find('input'),grades=['全部','七年级','八年级','九年级'];let grade=0
-for(let f of new Set(catalog.map(r=>r[1]))){const g=document.createElement('optgroup');g.label=f;for(let t of new Set(catalog.filter(r=>r[1]===f).map(r=>r[2])))g.append(new Option(t,t));group.append(g)}
-grades.forEach((g,i)=>{let b=document.createElement('button');b.textContent=g;b.onclick=()=>{grade=i;render()};find('#grades').append(b)})
+</head>
+<body><main>
+<header>
+<svg viewBox="0 0 300 190" aria-hidden="true"><g transform="rotate(-10 150 95)"><circle cx="78" cy="112" r="61" fill="#f8c859"/><path d="M118 145L190 10L262 145Z" fill="#7cdcb5"/><rect x="179" y="86" width="96" height="96" rx="22" fill="#ff8c68"/><path d="M56 112h44m-22-22v44M206 113l42 42m0-42l-42 42M175 89h30" stroke="#153c40" stroke-width="10" stroke-linecap="round"/></g></svg>
+<b>数感球场　/　一至九年级</b><h1>今天，想挑战什么？</h1><p>117 款开放试玩 · 按年级或知识点选一款</p>
+</header>
+<nav aria-label="分馆与档案"><a href="../lab/index.html">探索馆</a><a href="../../games/primary/index.html#map">五六年级地图</a><a href="../../games/math47/index.html">初中馆</a></nav>
+<details id="account"><summary><span id="progress">游客练习</span> · 管理档案</summary>
+<p>匿名编号只适用于这台设备上的当前浏览器。共用设备请在练习后退出编号。探索馆另选足迹代号时，记录只存入足迹。</p>
+<div id="profile"></div></details>
+<form id="filters">
+<input type="search" id="query" aria-label="游戏名或知识点" placeholder="搜索游戏名、分数、方程…">
+<select id="grade" aria-label="年级"><option value="">全部年级</option></select>
+<select id="kind" aria-label="类型"><option value="">全部类型</option></select>
+<select id="difficulty" aria-label="难度"><option value="">全部难度</option><option>入门</option><option>进阶</option><option>挑战</option></select>
+<label><input id="played" type="checkbox" disabled> 有进度</label>
+<button type="reset">清空</button>
+</form>
+<p id="count" role="status"></p>
+<div id="games"></div>
+<p>难度供选题参考。初中和探索馆记录已通过的关卡。五六年级另有首答档案和试玩进度。直接打开离线文件仅供练习。</p>
+</main>
+<script src="catalog.js"></script>
+<script src="../../games/primary/map.js"></script>
+<script src="progress.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+for(let n=1;n<=9;n++)el('grade').add(new Option(n+' 年级',n))
+for(const kind of new Set(catalogItems.map(t=>t.kind)))el('kind').add(new Option(kind,kind))
 function render(){
-document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===grade)))
-const rows=catalog.filter(r=>(!grade||Number(r[0])===grade+6)&&(!group.value||r[2]===group.value)&&r.join(' ').includes(q.value.trim())).sort((a,b)=>Number(!!games[b[5]])-Number(!!games[a[5]]))
-find('#count').textContent=rows.length?rows.length+' 个主题　·　'+rows.filter(r=>previews[r[5]]).length+' 款可抢先体验':'没有匹配的主题，试试清空搜索或切换年级。'
-find('#list').innerHTML=rows.map(([y,f,t,k,p,n,r])=>{const live=games[n];return '<article class="'+(live?'live':'')+'"><div><small>'+grades[y-6]+' / '+t+'</small>'+(live?'<a href="'+live+'/game/index.html">开玩 ↗</a>':'<a href="preview/'+previews[n]+'/game/index.html">抢先体验 ↗</a>')+'</div><b>'+k+'</b><p>《'+n+'》'+r+'</p><small>先修 · '+p+'</small></article>'}).join('')}
-q.oninput=group.onchange=render;render()
-</script></html>
+ const list=el('games')
+ list.replaceChildren()
+ for(const t of catalogItems){
+  if(!t.years.includes(el('grade').value)||!t.name.concat(' ',t.topic).includes(el('query').value.trim()))continue
+  if(['kind','difficulty'].some(k=>el(k).value&&t[k]!==el(k).value))continue
+  if(el('played').checked&&!totals.has(t.key))continue
+  const link=document.createElement('a'),meta=document.createElement('small'),name=document.createElement('b')
+  link.href=t.href;link.dataset.kind=t.kind
+  meta.textContent=[...t.years].join('、')+' 年级 · '+t.kind+' · '+t.difficulty
+  name.textContent=t.name
+  link.append(meta,name,document.createTextNode(t.topic))
+  if(totals.has(t.key)){
+   const status=document.createElement('em')
+   status.textContent=progressFor(t)
+   link.append(status)
+  }
+  list.append(link)
+ }
+ el('count').textContent=list.childElementCount?'找到 '+list.childElementCount+' 款游戏':'没有匹配项，试试清空筛选。'
+}
+el('filters').oninput=render
+el('filters').onreset=()=>setTimeout(render)
+el('filters').onsubmit=e=>e.preventDefault()
+window.addEventListener('pageshow',render)
+render()
+</script>
+<script src="../../games/primary/profile.js"></script>
+</body></html>

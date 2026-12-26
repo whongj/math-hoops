@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数感球场 · 数学游戏中心</title>
+<link rel="stylesheet" href="home.css">
+</head>
+<body><a style="display:block;padding:10px 4%;background:#124844;color:white;font:600 16px/1.5 system-ui" href="../../play/hub/index.html">‹ 一至九年级游戏中心</a>
+<main>
+<header id="top">
+  <a class="brand" href="index.html"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="15" fill="#163b35"/><circle cx="15" cy="15" r="6" fill="#ffe06f"/><path d="M24 9H35V20H24Z" fill="#a2f6d2"/><path d="M10 35L16 23L22 35Z" fill="#ff917b"/><path d="M26 25L34 34M26 34L34 25" stroke="#fff" stroke-width="3"/></svg>数感球场</a>
+  <nav><a href="#map">知识地图</a><a id="archive" href="#profile">我的档案</a></nav>
+</header>
+<section class="intro">
+  <div><h1>数学游戏中心</h1><p><a href="#map">进入知识地图，玩遍小学 39 款专项和 2 款综合挑战 →</a> 35 款试玩按编号单独记录过关进度。<span id="profile-tip">想保存小学进度？<a href="#profile">选个匿名编号</a>。</span></p></div>
+  <div id="grades" role="group" aria-label="选择年级"></div>
+</section>
+<section id="games" class="games" aria-label="直接开玩"></section>
+<div id="profile" tabindex="-1"></div>
+<details id="trial-history" hidden><summary></summary><ul></ul></details>
+<section id="map" tabindex="-1">
+  <div class="tools"><h2>知识地图</h2><input type="search" id="query" placeholder="搜游戏、知识点或先修" aria-label="搜索知识点"></div>
+  <div class="tools filters">
+    <select id="year" aria-label="按年级"></select>
+    <select id="model" aria-label="选择专题"><option value="">全部专题</option></select>
+    <select id="kind" aria-label="学习类型"><option value="">全部类型</option><option>专项游戏</option><option>课内</option><option>经典应用</option><option>思维拓展</option><option>综合挑战</option><option>初中专题</option></select>
+    <select id="state" aria-label="制作状态"><option value="">全部状态</option><option>可玩</option><option>试玩中</option><option>规划中</option></select>
+    <button id="clear">清空筛选</button>
+  </div>
+  <div id="count" role="status"></div>
+  <section id="list" aria-label="筛选结果"></section>
+</section>
+<footer>
+  <b>关于这张地图</b>
+  <p>小学 39 组主题，另有 2 款综合挑战。初中 47 个主题。年级和难度为建议，先看看自己需要哪些基础。经典应用和思维拓展可选。</p>
+  <p>小学参照<a href="https://fxzx.qpedu.cn/jhzx/kcjs/kcbz/511597.htm">数学课标（2022 年版 2025 年修订）</a>第三学段，初中保留<a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf#page=23">原课标第四学段</a>的选题。<a href="https://jw.beijing.gov.cn/xxgk/2024zcjd/202407/t20240712_3744179.html">北京教材原则上分区选用</a>，<a href="https://www.bjft.gov.cn/xxfb/zdlygs/c100013/202611/t20261119_230723.shtml">丰台区 2026 年公示</a>为人教版，<a href="https://www.bjhr.gov.cn/zwgk/zfxxgkjg/qzfbmdh/qjwdh/jwzdly/202509/t20250926_4211009.html">怀柔区 2025 年目录</a>为北师大版。<a href="https://jw.beijing.gov.cn/xxgk/2024zcwj/2024qtwj/202408/W020240905543232813376.pdf#page=5">用书目录</a>也列有北京版。具体版本和进度请以自己学校的教材为准。</p>
+  <a href="#top">回到游戏 ↑</a>
+</footer>
+</main>
+<script src="catalog.js"></script>
+<script src="map.js"></script>
+<script src="home.js"></script>
+<script src="profile.js"></script>
+</body>
+</html>
