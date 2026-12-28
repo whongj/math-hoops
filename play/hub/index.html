@@ -47,6 +47,15 @@ label{cursor:pointer}
  #count{margin:-28px 0 12px;width:68%;font-size:15px}
  #games a{gap:4px;padding:14px}
 }
+#path{margin:0 0 16px;padding:12px 16px;background:#eee8f6;border-radius:16px}
+#path summary{cursor:pointer;color:#563878;font-weight:700}
+#path select{margin:12px 0;width:100%;max-width:390px}
+#path p{margin:0 0 12px}
+#route{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+#route a{display:grid;align-content:start;padding:10px 14px;background:white;border:2px solid transparent;border-radius:12px;text-decoration:none}
+#route a:hover,#route a:focus-visible{border-color:#563878}
+#route a[data-suggested]{background:#164e47;color:white}
+#route a[data-suggested] small{color:#ffdf8b}
 </style>
 </head>
 <body><main>
@@ -67,6 +76,12 @@ label{cursor:pointer}
 <button type="reset">清空</button>
 </form>
 <p id="count" role="status"></p>
+<details id="path" hidden>
+<summary>奥赛学习路径 · 从基础练到挑战</summary>
+<select id="challenge" aria-label="选择奥赛挑战"></select>
+<p id="reason"></p>
+<div id="route" aria-live="polite"></div>
+</details>
 <div id="games"></div>
 <p>难度供选题参考。初中和探索馆记录已通过的关卡。五六年级另有首答档案和试玩进度。直接打开离线文件仅供练习。</p>
 </main>
@@ -77,8 +92,31 @@ label{cursor:pointer}
 const el=id=>document.getElementById(id)
 for(let n=1;n<=9;n++)el('grade').add(new Option(n+' 年级',n))
 for(const kind of new Set(catalogItems.map(t=>t.kind)))el('kind').add(new Option(kind,kind))
+const byKey=new Map(catalogItems.map(t=>[t.key,t]))
+function showRoute(){
+ const game=byKey.get(el('challenge').value)
+ el('route').replaceChildren()
+ el('reason').textContent=game?.path?.reason||''
+ if(!game?.path)return
+ const {prerequisite,practice,next}=game.path
+ const steps=[prerequisite,game.key,practice,next].map(key=>byKey.get(key))
+ const finished=t=>(totals.get(t.key)||0)>=t.total
+ const started=totals.has(game.key)
+ const suggested=finished(game)?(finished(steps[3])?2:3):started||finished(steps[0])?1:0
+ steps.forEach((t,i)=>{
+  const a=document.createElement('a'),label=document.createElement('small'),title=document.createElement('b')
+  a.href=t.href
+  const recommend=i===suggested&&!finished(t)
+  if(recommend)a.dataset.suggested=''
+  label.textContent=(recommend?'推荐 · ':'')+['先修','奥赛挑战','巩固','下一站'][i]+' · '+[...t.years].join('、')+' 年级'
+  title.textContent=t.name
+  a.append(label,title,document.createTextNode(progressFor(t)||t.topic))
+  el('route').append(a)
+ })
+}
+el('challenge').onchange=showRoute
 function render(){
- const list=el('games')
+ const list=el('games'),paths=[]
  list.replaceChildren()
  for(const t of catalogItems){
   if(!t.years.includes(el('grade').value)||!t.name.concat(' ',t.topic).includes(el('query').value.trim()))continue
@@ -95,7 +133,13 @@ function render(){
    link.append(status)
   }
   list.append(link)
+  if(t.path)paths.push(t)
  }
+ const picker=el('challenge'),previous=picker.value
+ el('path').hidden=!paths.length
+ picker.replaceChildren(...paths.map(t=>new Option(t.years+' 年级 · '+t.name,t.key)))
+ if(paths.some(t=>t.key===previous))picker.value=previous
+ showRoute()
  el('count').textContent=list.childElementCount?'找到 '+list.childElementCount+' 款游戏':'没有匹配项，试试清空筛选。'
 }
 el('filters').oninput=render
