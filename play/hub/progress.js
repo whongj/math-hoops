@@ -5,7 +5,13 @@ function progressFor(t){
  if(!count)return ''
  let label='已通过 '+count+' / '+t.total
  if(t.key.startsWith('trial-')){
-  try{if(localStorage.getItem('sg-primary.apply.v1.'+viewer+'.'+t.key.slice(6))==='1')label+=' · 换题成功'}catch{}
+  const id=t.key.slice(6)
+  try{
+   if(id==='01'&&localStorage.getItem('sg-primary.apply.v2.'+viewer+'.'+id)==='1')
+    label+=' · 换题成功（估价与实付）'
+   else if(localStorage.getItem('sg-primary.apply.v1.'+viewer+'.'+id)==='1')
+    label+=id==='01'?' · 换题成功（布料题）':' · 换题成功'
+  }catch{}
  }
  return label
 }
