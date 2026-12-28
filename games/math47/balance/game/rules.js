@@ -1,8 +1,8 @@
 (function(root){
 const levels=[
- ['取走砝码',1,3,0,8,2,'先选 3 克，同时从两边拿走，左盘只剩一个盒子。'],
+ ['用天平解谜',1,3,0,8,2,'先选 3 克，同时从两边拿走，左盘只剩一个盒子。'],
  ['分装宝盒',3,0,0,12,2,'三只相同盒子一样重。把两盘各分成 3 份。'],
- ['两步开锁',2,4,0,10,2,'先移去多出的砝码，再把两侧等分。'],
+ ['分步开锁',2,4,0,10,3,'先移去多出的砝码，再把两侧等分。'],
  ['两边都有盒子',3,0,1,14,2,'先从两边各拿走相同数量的盒子。'],
  ['暗格中的钥匙',4,6,1,18,3,'左边只留一个盒子，右边只留砝码。'],
  ['最后的机关',5,9,2,30,3,'三步之内，把天平化为 x = 一个数。']
@@ -26,10 +26,10 @@ function step(s,id,config={}){
  s.used++;s.history.push((single?'左盘':'两盘')+(mode==='divide'?' ÷ '+n:' − '+n+(mode==='box'?'x':' g')))
  if(single)return fail('左盘变轻，天平失衡。要保留原来的解，等号两边必须做相同的变换。')
  if(s.a===1&&!s.b&&!s.c){s.end='pass';s.msg='锁已打开！每盒 '+s.d+' 克。代回原式，两边同样重。';return}
- if(s.used>=s.limit)return fail('步数用完了。尝试一次拿完同类的多余物品。')
+ if(s.used>=s.limit)return fail('等式仍成立，但步数用完了。试试一次拿完同类的多余物品。')
  s.msg='天平仍然平衡。'+(s.c?'右边还有盒子。':s.b?'左盘还有砝码。':'接下来要把盒子分开。')
 }
-const fresh=i=>({...init(i),remaining:[-1,3,2,2,1,1][i]})
+const fresh=i=>({...init(i),remaining:[-1,3,3,3,1,1][i]})
 root.Play={levels,init:fresh,actions,step}
 })(typeof module==='object'?module.exports:window)
 
@@ -58,8 +58,11 @@ const describe=s=>s.a+'x+'+s.b+'='+s.c+'x+'+s.d+'，数量 '+s.n+'，操作 '+la
 const target=s=>s.c?['box',s.c]:s.b?['weight',s.b]:['divide',s.a]
 function potential(s){
  const [mode,n]=target(s),count=Number(s.c>0)+Number(s.b>0)+Number(s.a-s.c!==1)
+ // Each remaining term needs a separate operation. A balanced but
+ // stranded puzzle cannot count as progress toward opening this lock.
+ if(count>s.limit-s.used)return 0
  const gap=Math.abs(n-s.n)+Number(s.mode!==mode)+Number(s.single)
- return .95-.25*(count-1)-gap/65
+ return .95-.25*(count-1)-gap/40-.02*s.used
 }
 function classify(s,id){
  // A single pan cannot preserve equality, and one cannot remove a
@@ -74,10 +77,9 @@ function classify(s,id){
  if(id!=='apply')return []
  const trial={...s,history:[...s.history]}
  P.step(trial,id,config)
- // Each nonzero excess term needs its own operation. Consuming a turn
- // without removing one is fatal when the remaining budget is tight.
- const needed=Number(trial.c>0)+Number(trial.b>0)+Number(trial.a-trial.c!==1)
- return grade(!s.single&&trial.end!=='fail'&&needed<=trial.limit-trial.used)
+ // A legal operation on both pans preserves the equality even if it
+ // uses the last available move. Invalid operations never increment used.
+ return grade(!trial.single&&trial.used===s.used+1)
 }
 const choices=[{id:'weight',label:'两盘移走砝码'},{id:'box',label:'两盘移走盒子'}]
 function problem(int){

@@ -1,8 +1,10 @@
 window.View={
 subject:'七年级　·　一元一次方程',
-help:'<p>首关可无限重试。每只蓝盒重 x 克。天平两盘一样重，对应一个等式。让左盘只剩一只蓝盒，右盘只剩砝码，就能打开锁。</p><p>每片砝码重 1 克。点砝码选减重，点蓝盒选减盒。切换操作保留当前数量，请核对单位。珊瑚色标记待移走的砝码。点锁旁的加减轮调数量，再点金锁执行，也可用面板。等分时只保留每盘的一份，不能拆开盒子或分出小数克。你也可以试试仅左盘。</p>',
+help:'<p>用加减按钮调数量，下方显示已选读数。首关可无限重试。每只蓝盒重 x 克。天平两盘一样重，对应一个等式。让左盘只剩一只蓝盒，右盘只剩砝码，就能打开锁。</p><p>每片砝码重 1 克。点砝码选减重，点蓝盒选减盒。切换操作保留当前数量，请核对单位。珊瑚色标记待移走的砝码。点锁旁的加减轮调数量，再点金锁执行，也可用面板。等分时只保留每盘的一份，不能拆开盒子或分出小数克。你也可以试试仅左盘。</p>',
 draw(s,{button,stepper,svg}){
  const eq=(a,b)=>a?(a===1?'':a)+'x'+(b?' + '+b:''):String(b)
+ const indivisible=[s.a,s.b,...(s.single?[]:[s.c,s.d])].some(v=>v%s.n)
+ const available=s.mode==='divide'?s.n>1&&!indivisible:s.mode==='weight'?s.b>=s.n&&(s.single||s.d>=s.n):s.a>=s.n&&(s.single||s.c>=s.n)
  const tilt=s.single&&s.history.at(-1)?.startsWith('左')?44:0,win=s.end==='pass'
  const pan=(x,y,a,b)=>{
  let w=(a+(b?1:0)),dx=Math.min(46,200/w),bars=Math.ceil(b/5),gap=Math.min(31,(226-a*dx)/Math.max(1,bars)),leftEdge=-(a*dx+bars*gap)/2
@@ -23,10 +25,12 @@ draw(s,{button,stepper,svg}){
 
  return `<g transform="translate(${x},${y})"><path d="M-114 0L0 -148L114 0" stroke="#f0ad64" stroke-width="4" fill="none"/><path d="M-118 0Q-100 64 0 48Q100 64 118 0Z" fill="url(#metal)"/><path d="M-118 0H118" stroke="#fff3b6" stroke-width="8" stroke-linecap="round"/>${pieces}<text y="88" font-size="28" fill="#ffedbc">${eq(a,b)}</text></g>`
  }
- let scene=svg('等式天平。'+(tilt?'左盘较轻':'两盘平衡'),`<defs><radialGradient id="room"><stop stop-color="#774477"/><stop offset="1" stop-color="#352449"/></radialGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff1b4"/><stop offset=".48" stop-color="#e6a355"/><stop offset="1" stop-color="#a95040"/></linearGradient></defs>
- <rect width="720" height="432" fill="url(#room)"/><path d="M40 432V184Q40 18 210 18H510Q680 18 680 184V432" stroke="#a96b77" stroke-width="15" fill="none" opacity=".37"/><path d="M70 432V196Q70 50 216 50H504Q650 50 650 196V432" stroke="#ffbf7e" stroke-width="2" fill="none" opacity=".3"/>
- <g id="sparks">${Array.from({length:30},(_,i)=>`<circle class="bob" cx="${i*131%710}" cy="${(i*57)%380}" r="${i%3+1}" fill="#ffda88" opacity=".55"/>`).join('')}
- </g><path d="M270 402H450L425 370H295Z M342 376L351 118H369L378 376Z" fill="url(#metal)"/>
+ let scene=svg('等式天平。'+(tilt?'左盘较轻':'两盘平衡'),`<defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff1b4"/><stop offset=".48" stop-color="#e6a355"/><stop offset="1" stop-color="#a95040"/></linearGradient></defs>
+ <rect width="720" height="432" fill="#352449"/>
+ <path d="M40 432V184Q40 18 210 18H510Q680 18 680 184V432" fill="#472951"/>
+ <path d="M70 432V196Q70 50 216 50H504Q650 50 650 196V432" fill="#59335f"/>
+ <circle cx="360" cy="221" r="150" fill="#673969"/><path d="M40 432V184Q40 18 210 18H510Q680 18 680 184V432" stroke="#a96b77" stroke-width="15" fill="none" opacity=".37"/><path d="M70 432V196Q70 50 216 50H504Q650 50 650 196V432" stroke="#ffbf7e" stroke-width="2" fill="none" opacity=".3"/>
+ <path d="M270 402H450L425 370H295Z M342 376L351 118H369L378 376Z" fill="url(#metal)"/>
  <g text-anchor="middle"><path d="M164 ${130-tilt}L556 ${130+tilt}" stroke="#ffcb7a" stroke-width="17" stroke-linecap="round"/><circle cx="360" cy="130" r="27" fill="#ffd572"/><circle cx="360" cy="130" r="15" fill="#af603c"/>
  ${pan(164,278-tilt,s.a,s.b)}${pan(556,278+tilt,s.c,s.d)}
  ${s.end?'':['minus','plus'].map((id,j)=>{
@@ -37,6 +41,7 @@ draw(s,{button,stepper,svg}){
    <path d="M-15 0H15 ${j?'M0 -15V15':''}" fill="none" stroke="#ffdc89" stroke-linecap="round" stroke-width="8"/>
   </g>`
  }).join('')}
+ ${!s.end&&available?'<g fill="#ffe7a0" pointer-events="none"><circle cx="360" cy="60" r="52" fill="none" stroke="#ffcf6b" stroke-width="5"/><path d="M286 47L302 60L286 73ZM434 47L418 60L434 73Z"/></g>':''}
  <g ${s.end?'':s.mode==='divide'&&s.n===1?'opacity=".48"':'data-brass="apply" data-ga-world-object style="cursor:pointer"'}>
  ${s.end?'':'<circle cx="360" cy="60" r="45" fill="#432649" stroke="#f6cc76" stroke-width="4"/>'}
  <g transform="translate(360 60)"><path d="M-14 0V-12a14 14 0 0 1 28 0v${win?-4:12}" fill="none" stroke="#ffe2a0" stroke-width="8" transform="translate(${win?-10:0},0)"/><rect x="-25" y="-4" width="50" height="38" rx="7" fill="${win?'#97f3cb':'#ffcd76'}"/><path d="M0 10V23" stroke="#623056" stroke-width="8" stroke-linecap="round"/></g>
@@ -52,5 +57,5 @@ draw(s,{button,stepper,svg}){
  let unit=s.mode==='weight'?'克':s.mode==='box'?'盒':'份',label=s.mode==='divide'?'等分 ':'减 '
  const sel=(id,n,yes)=>button(id,n,yes?'sel':'')
  const panel=`<div class="row"><small>天平读数 · 克</small><span class="tag">剩 ${s.limit-s.used} 步</span></div><div class="formula">${eq(s.a,s.b)} ${tilt?'≠':'='} ${eq(s.c,s.d)}</div><div class="controls">${sel('weight','减重',s.mode==='weight')+sel('box','减盒',s.mode==='box')+sel('divide','等分',s.mode==='divide')}</div>${stepper(s.n+' '+unit,'数量')}<div class="controls">${sel('both','两盘',!s.single)+sel('left','仅左盘',s.single)}</div><small>${s.history.join(' → ')||'每只蓝盒重 x 克，金色数字为克数。'}</small>`
- return {scene,panel,tip:s.tip,clue:'保持平衡，左盘只留一个蓝盒',actions:button('apply',(s.mode==='divide'?(s.n===1?'至少两份 · ':[s.a,s.b,...(s.single?[]:[s.c,s.d])].some(v=>v%s.n)?'分不尽 · ':''):(s.mode==='box'?s.a<s.n||!s.single&&s.c<s.n:s.b<s.n||!s.single&&s.d<s.n)?'不足 · ':'')+(s.single?'左盘':'两盘')+label+s.n+' '+unit,'primary')}
+ return {scene,panel,indivisible,tip:s.tip,clue:'保持平衡，左盘只留一个蓝盒',actions:button('apply',(s.mode==='divide'?(s.n===1?'至少两份 · ':indivisible?'分不尽 · ':''):(s.mode==='box'?s.a<s.n||!s.single&&s.c<s.n:s.b<s.n||!s.single&&s.d<s.n)?'不足 · ':'')+(s.single?'左盘':'两盘')+label+s.n+' '+unit,'primary')}
 }}

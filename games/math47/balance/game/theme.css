@@ -61,5 +61,9 @@ header b,#grade{flex:initial;padding:3px 6px;background:var(--bg);border-radius:
 #history[open]{position:fixed;z-index:4;inset:10% 6% auto;max-height:72vh;overflow:auto;background:var(--panel);border:2px solid var(--a);padding:12px;border-radius:16px}
 #history li{gap:1em}
 
-.balance #scene{position:relative;isolation:isolate;will-change:transform}.balance #scene::after{content:"";position:absolute;inset:2%;border:5px solid #fff4d6;border-radius:16px;background:#77efd72b;pointer-events:none;will-change:opacity;opacity:0}.balance #scene.pressed::after{opacity:1}.balance .worldTool{touch-action:manipulation}
+.balance #scene{position:relative;isolation:isolate;will-change:transform}.balance #scene::after{content:"";position:absolute;left:34%;width:32%;top:84%;height:10%;border-radius:999px;background:#ffdb7355;pointer-events:none;will-change:opacity;opacity:0;transform:translateZ(0)}.balance #scene.pressed::after{opacity:1}.balance .worldTool{touch-action:manipulation}
 @media(min-width:821px){.balance #feedback{min-height:3.3em}}
+
+.balance #sparks,.balance #guideBot{will-change:transform;pointer-events:none}
+.balance #scene #sparks,.balance #scene .readout{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.balance #actions button[data-ga-action="apply"]{color:#ffedc9;background:#432649;border:2px solid #edb766}

@@ -5,9 +5,10 @@ function scenery(){
  const w=innerWidth,h=innerHeight,d=devicePixelRatio,sty=getComputedStyle(document.body)
  canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.scale(d,d)
  const ink=sty.getPropertyValue('--a'),glow=sty.getPropertyValue('--hi')
- const gradient=ctx.createRadialGradient(w*.7,h*.38,0,w*.7,h*.38,w*.88)
- gradient.addColorStop(0,sty.getPropertyValue('--panel'));gradient.addColorStop(1,sty.getPropertyValue('--bg'))
- ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h)
+ // Use two solid clock-face tones instead of a full-screen gradient.
+ ctx.fillStyle=sty.getPropertyValue('--bg');ctx.fillRect(0,0,w,h)
+ ctx.fillStyle='#2c2343'
+ ctx.beginPath();ctx.arc(w*.7,h*.38,w*.42,0,Math.PI*2);ctx.fill()
  const line=(x,y,b,c)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(b,c);ctx.stroke()}
  const ring=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()}
  ctx.strokeStyle=ink;ctx.globalAlpha=.08
@@ -57,47 +58,70 @@ window.__GA_LIFE__=()=>{
 })()
 ;(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- const canvas=document.getElementById('stage'),ctx=canvas.getContext('2d')
- const backdrop=document.createElement('canvas')
- let actor,sparks,start,frame,last
- function snapshot(){
-  backdrop.width=canvas.width;backdrop.height=canvas.height
-  backdrop.getContext('2d').drawImage(canvas,0,0)
-  last=null
+
+ // Restore only the small rectangles previously covered by floating dust.
+ const stage=document.getElementById('stage'),ctx=stage.getContext('2d')
+ const still=document.createElement('canvas')
+ let marks=[],lastPhase
+ function cacheRoom(){
+  still.width=stage.width;still.height=stage.height
+  still.getContext('2d').drawImage(stage,0,0)
+  marks=[];lastPhase=null
  }
- snapshot();addEventListener('resize',snapshot)
- function dust(t){
-  const tick=reduced.matches?-1:Math.floor(t/64)*64
-  if(tick===last)return
-  last=tick
-  const w=innerWidth,h=innerHeight
-  ctx.globalAlpha=1;ctx.drawImage(backdrop,0,0,w,h)
-  if(tick<0)return
-  ctx.fillStyle='#ffb87a';ctx.globalAlpha=.32
-  for(let i=0;i<54;i++){
-   const x=(w*(i*.618%1)+tick*.026)%w,y=h*(i*.3827%1)+Math.sin(tick/710+i)*18
-   ctx.beginPath();ctx.arc(x,y,Math.max(3,Math.min(9,w/165)),0,Math.PI*2);ctx.fill()
+ cacheRoom();addEventListener('resize',cacheRoom)
+ function dust(phase){
+  if(phase===lastPhase)return
+  lastPhase=phase
+  const w=stage.width,h=stage.height,r=Math.ceil(Math.max(3*devicePixelRatio,Math.min(9*devicePixelRatio,w/165)))
+  ctx.save();ctx.resetTransform();ctx.globalAlpha=1
+  for(const [x,y,d] of marks)ctx.drawImage(still,x,y,d,d,x,y,d,d)
+  marks=[]
+  if(phase!==null){
+   ctx.fillStyle='#ffb87a';ctx.globalAlpha=.32
+   ctx.beginPath()
+   for(let i=0;i<54;i++){
+    const x=Math.round((w*(i*.618%1)+phase*4.8*devicePixelRatio)%w)
+    const y=Math.round(h*(i*.3827%1)+Math.sin(phase/4+i)*18*devicePixelRatio)
+    ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,2*Math.PI)
+    marks.push([x-r-1,y-r-1,2*r+2])
+   }
+   ctx.fill()
   }
+  ctx.restore()
  }
+ let actor,sparks,timer,react,tick
+ function paint(){
+  if(document.documentElement.dataset.gaState==='paused'&&!reduced.matches)return
+  // Prioritize the moving lock and guide before refreshing the backdrop.
+  if(reduced.matches||!react||tick>=6)dust(reduced.matches?null:Math.floor(tick/6))
+  const dt=react&&!reduced.matches?Math.min(1,tick/20):1
+  const pop=dt===1?0:Math.sin(dt*Math.PI)*(1-dt)
+  if((react&&tick<=20)||reduced.matches)actor.style.transform=`translateY(${-24*pop}px) rotate(${30*pop}deg)`
+  const y=reduced.matches?0:Math.round(16*Math.sin(tick/12))
+  const offset=`translateY(${y}px)`
+  if(sparks.style.transform!==offset)sparks.style.transform=offset
+  tick+=tick<20?1:3
+ }
+ function schedule(){
+  clearTimeout(timer)
+  if(!actor||!sparks)return
+  paint()
+  // After the guide finishes reacting, only the slowly drifting motes move.
+  if(!reduced.matches)timer=setTimeout(schedule,tick<=20?30:90)
+ }
+ // Let the compositor present a press before drawing more ambient frames.
+ document.addEventListener('pointerdown',event=>{
+  if(!event.isPrimary||event.button!==0||reduced.matches)return
+  if(!event.target.closest('[data-ga-action],[data-brass]'))return
+  clearTimeout(timer)
+  timer=setTimeout(schedule,120)
+ },{passive:true})
  window.stageAction=action=>{
   actor=document.getElementById('guideBot')
   sparks=document.getElementById('sparks')
-  start=action?performance.now():-1000
+  react=!!action
+  tick=0
   schedule()
- }
- function schedule(){
-  cancelAnimationFrame(frame)
-  if(actor&&sparks)frame=requestAnimationFrame(animate)
- }
- function animate(t){
-  if(!reduced.matches)frame=requestAnimationFrame(animate)
-  if(document.documentElement.dataset.gaState==='paused')return
-  dust(t)
-  const dt=reduced.matches?1:Math.min(1,Math.max(0,(t-start)/600))
-  const pop=dt===1?0:Math.sin(dt*Math.PI)*(1-dt)
-  actor.setAttribute('transform',`translate(0 ${-24*pop}) rotate(${30*pop})`)
-  const y=reduced.matches?0:Math.round(12*Math.sin(t/490))
-  sparks.setAttribute('transform',`translate(0 ${y})`)
  }
  reduced.addEventListener('change',schedule)
 })()
