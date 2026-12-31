@@ -1,0 +1,303 @@
+<!doctype html><html data-ga-flow="off" lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>清晨菜市</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153f42;background:#f6f3e9;font:17px/1.55 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:16px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:700;font-size:15px}a{color:#126459}h1{font-size:clamp(25px,4vw,38px);margin:15px 0 0}p{margin:6px 0 12px}section,aside{min-width:0;background:white;border-radius:20px;padding:16px}section{align-self:start}svg{display:block;width:100%;background:#eaf6f2;border-radius:14px;font-size:24px;font-weight:700;text-anchor:middle;fill:#153f42}svg [data-act]{cursor:pointer}#readout{font-weight:700;margin:12px 0 0;white-space:pre-line}button{cursor:pointer;background:#edf3ef;color:inherit;border:1px solid #c5d9d2;border-radius:12px;min-height:45px;font:700 16px system-ui;padding:8px 12px;touch-action:manipulation;overflow-wrap:anywhere}button:disabled{opacity:.48;cursor:default}button:enabled:active{background:#ffdb76;color:#153f42}#controls{display:flex;flex-wrap:wrap;gap:7px}#controls button,.row button{flex:auto}#submit,#next{background:#116957;color:white;border:0;width:100%;margin-top:10px}#feedback{background:#fff2c8;padding:10px;border-radius:10px;white-space:pre-line}#feedback.win{background:#cbf3d9}#feedback:empty{display:none}footer{font-size:14px;margin-top:18px}#board{display:grid;gap:14px;grid-template-columns:1.65fr 1fr}#level{border-radius:30px;background:#ffdf80;padding:4px 14px;white-space:nowrap}aside{align-self:start}details{margin-top:12px}summary{cursor:pointer}@media(max-width:760px){#board{grid-template-columns:100%;gap:9px}main,section,aside{padding:10px}body{font-size:16px}#controls button{padding:7px}header{font-size:14px}}
+#art:has([data-scale]){touch-action:pan-y pinch-zoom}
+#art [data-scale] [data-act]{cursor:ew-resize}
+@media(max-width:600px){
+  section{padding:0}
+  #readout{padding:0 10px 10px}
+  #art text{font-size:24px!important}
+}
+@media(max-width:339px){
+  #art{width:100vw;margin-left:-10px;border-radius:0}
+}
+#apply{background:#eff8f3;padding:12px;border-radius:12px;margin-top:10px}#apply label{display:block;margin:6px 0}#apply input{width:100%;font:inherit;padding:9px;margin-bottom:8px}
+#my-orders{margin:8px 2%;min-height:44px}
+#order-profile{border:2px solid #153f42;color:#153f42;background:#fffbed;border-radius:14px;width:min(94vw,470px);max-height:92vh;padding:16px;font-size:18px}
+#order-profile::backdrop{background:#102c32a8}
+#order-profile button,#order-profile input{font:inherit;margin:5px 4px;min-height:44px;max-width:100%}
+#order-profile input{display:block;border:2px solid #153f42;border-radius:6px;width:95%}
+#order-profile h2{margin:0;font-size:22px}
+#order-profile [role=alert]{color:#872002}
+
+
+@media(min-width:761px){body,header,small,footer,button,select{font-size:18px}}
+@media(max-width:760px){nav{flex-wrap:wrap}select,small,footer{font-size:16px}}
+.stall{overflow-anchor:none;background:#fff6df}
+.stall main{padding:0;max-width:1920px}
+.stall header,.stall #readout,.stall #controls,.stall aside .row{display:none}
+.stall nav{background:#143f3b;color:#fffbe8;padding:6px 2%;gap:8px}
+.stall h1{margin:0;font-size:clamp(22px,2vw,38px);letter-spacing:2px}
+.stall small{margin-left:auto}
+.stall #level{color:#153f42}
+.stall #goal{margin:0;padding:8px 2%;font-weight:700;font-size:clamp(18px,1.7vw,28px)}
+.stall #board{display:grid;grid-template-columns:1fr 1fr;gap:0;background:#fff6df}
+.stall section,.stall aside{padding:0;border-radius:0;background:transparent;position:relative}
+.stall svg,.stall #art{width:100%;margin:0;border-radius:0;background:transparent}
+.stall #art text{font-size:29px!important}
+.stall .station{position:relative;container-type:inline-size}
+.stall .station button{position:absolute;margin:0;padding:0;border:0;border-radius:16px;min-height:0;line-height:1.1;
+  background:transparent;color:#143f3b;font-size:5cqw;letter-spacing:.02em}
+.stall .station button:focus-visible{outline:4px solid #bd3517;outline-offset:2px}
+.stall .station button:enabled:hover{background:#fff3}
+.stall .station button:enabled:active{transform:translateY(3px);background:#153f421c}
+.stall .station button:disabled{opacity:.54}
+.stall .station #submit,.stall .station #next{background:#176651;color:white}
+.stall #feedback{margin:0;padding:10px 2%;border-radius:0}
+.stall #apply,.stall details,.stall footer{margin:10px 2%}
+.stall #apply{border:2px solid #188575}
+.stall footer a{display:inline-block;margin-right:14px;padding:5px 0}
+@media(max-width:900px) and (orientation:portrait){
+ .stall #board{grid-template-columns:100%}
+ .stall #goal{font-size:16px;padding:5px 3%}
+ .stall nav{padding:4px 3%}
+ .stall small{font-size:14px}
+ .stall #level{padding:3px 8px}
+}
+.stall .station{user-select:none;-webkit-user-select:none}
+.stall details:not([open])>:not(summary){display:none!important}
+
+/* The full-order tray is 640 units wide. A 28-unit label stays at least
+   12 CSS pixels tall on a 320px display with the standard page gutters. */
+@media(max-width:760px){
+  #board:has([data-ga-action^="pick"],[data-ga-action="switch"]) #art text{font-size:28px!important}
+}
+#board:has([data-ga-action="switch"]) #controls button:focus-visible{outline:3px solid #ab3c20;outline-offset:1px}
+
+.stall #order-note{display:flex;gap:8px;flex-wrap:wrap;padding:4px 2%;background:#ffecb2;font-weight:700}
+.stall .station button.lead{background:#ffda58;outline:3px solid #9e4020}
+.stall .station button{min-height:44px}
+@media(max-width:720px){
+ .stall #board{grid-template-columns:100%}
+ .stall nav{flex-wrap:wrap}
+ .stall small{font-size:14px}
+ .stall #goal,.stall #order-note{font-size:16px}
+ .stall .station button{transform:translateY(-3px);font-size:4.7cqw}
+}
+@keyframes order-settle{0%{transform:translateY(-9px)}55%{transform:translateY(3px)}100%{transform:translateY(0)}}
+.stall .settle{animation:order-settle .32s ease-out both}
+@media(prefers-reduced-motion:reduce){.stall .settle{animation:none}}
+.stall #order-note{font-size:clamp(15px,1.2vw,20px);line-height:1.3;column-gap:14px;row-gap:2px}
+.stall #order-note [data-ga-delta]{margin-left:.4em}
+.stall [data-ga-meter]{font-variant-numeric:tabular-nums}
+.stall .station button:has([data-ga-delta="paid"]){font-size:4.3cqw}
+.stall .station button [data-ga-delta="paid"]{display:block;font-size:90%}
+.stall .station button[data-ga-action=right].lead{box-shadow:0 0 0 4px #ffdf8c}
+@media(max-width:375px){
+ .stall aside.station button:not([hidden]){height:44px!important}
+ .stall aside.station button[data-piece]:nth-of-type(n){font-size:14px}
+ .stall aside.station button[data-ga-action=lock],.stall aside.station button[data-ga-action=back],.stall aside.station button[data-ga-action=clear]{top:56.5%!important}
+ .stall aside.station button:is(#reset,#hint,#submit){top:76%!important}
+ .stall aside.station button[data-ga-action=more],.stall aside.station button[data-ga-action=up],.stall aside.station button[data-ga-action=down]{top:37%!important}
+}
+
+.stall #order-note{font-size:16px;column-gap:8px}
+.stall main>small{display:block;margin:8px 2%;font-size:16px}
+.stall nav{padding:2px 2%}
+.stall #goal{padding:3px 2%;line-height:1.24}
+.stall #order-note{padding:2px 2%}
+@media(max-width:375px){
+ .stall #order-note{font-size:14px;column-gap:6px}
+ .stall #goal{font-size:15px}
+ .stall aside.station button[data-ga-action=back],.stall aside.station button[data-ga-action=clear]{top:57%!important}
+ .stall aside.station button[data-ga-action=big],.stall aside.station button[data-ga-action=yuan],.stall aside.station button[data-ga-action=jiao],.stall aside.station button[data-ga-action=fen]{height:48px!important}
+}
+@media(max-height:460px) and (orientation:landscape){
+ .stall #board{max-width:calc(220vh - 224px);margin:auto}
+ .stall h1{font-size:18px}
+ .stall #goal,.stall #order-note{font-size:15px}
+}
+@media(max-width:375px),(max-height:460px) and (orientation:landscape){
+ .stall h1{font-size:18px}
+ .stall #level{padding:0 6px}
+ .stall nav{padding:0 2%}
+ .stall aside.station button:is(#reset,#hint,#submit){top:76%!important;height:44px!important}
+ .stall aside.station button[data-piece]{height:44px!important}
+ .stall aside.station button[data-ga-action=lock],.stall aside.station button[data-ga-action=back],.stall aside.station button[data-ga-action=clear]{top:56.8%!important;height:44px!important}
+ .stall aside.station button:is([data-ga-action=more],[data-ga-action=up],[data-ga-action=down],[data-ga-action=big],[data-ga-action=yuan],[data-ga-action=jiao],[data-ga-action=fen]){top:37.4%!important;height:44px!important}
+}
+@media(min-width:761px) and (min-height:461px){
+ .stall #order-note,.stall main>small{font-size:18px}
+}
+
+.stall #wait{font-size:18px;width:44px;height:44px;min-height:44px;padding:0;border:0;background:#ffefb6}
+@media(max-width:375px){
+ .stall #order-note{font-size:14px}
+ .stall #goal{font-size:14px}
+}
+
+/* Keep the real keyboard-focusable hit targets on their physical objects. */
+.stall #board.counter-world .station button[data-object], .market-ghost {
+  color:#143f3b;
+  background:#fff2c9;
+  border:2px solid #774217;
+  box-shadow:0 3px 0 #492916, inset 0 3px #fff8;
+  touch-action:none;
+  cursor:grab;
+  line-height:1.12;
+  border-radius:12px;
+  transform:none;
+}
+.stall #board.counter-world .station button[data-object=weight]{
+  border-radius:44% 44% 15% 15%;
+  background:linear-gradient(#ffe79c,#ebb659);
+}
+.stall #board.counter-world .station button[data-object=weight].lead{
+  box-shadow:inset 0 0 0 3px #fff,0 0 0 3px #a13619;
+}
+.stall #board.counter-world .station button[data-object=coin],.market-ghost[data-object=coin]{
+  border-radius:50%;
+  background:radial-gradient(circle,#ffefaa 59%,#d58924 60% 66%,#ffe48e 67%);
+  font-size:4.6cqw;
+}
+.stall #board.counter-world .station button:is([data-ga-action=fen],[data-ga-action=jiao]){
+  background:radial-gradient(circle,#ecf7f6 59%,#89a8a6 60% 66%,#d7ebec 67%);
+}
+.stall #board.counter-world .station button[data-object=bag],.market-ghost[data-object=bag]{
+  border-radius:42% 42% 25% 25%;
+  background:linear-gradient(#bb6735,#8c401e 23%,#fff3cd 24% 78%,#b85e29 79%);
+  font-size:5cqw;
+}
+.stall #board.counter-world .station button[data-object=bag]::before{
+  content:"";position:absolute;left:26%;width:48%;top:-12%;height:27%;
+  border-radius:52%;background:#cf743a;border-bottom:4px solid #ffdb71;
+}
+.stall #board.counter-world .station button[data-object=price],.market-ghost[data-object=price]{
+  background:radial-gradient(circle at 8% 50%,#123a3c 3%,transparent 3.5%),#ffdf86;
+  font-size:6.4cqw;
+}
+.stall #board.counter-world .station button[data-object=tool]{
+  background:#e2f0e7;font-size:4.4cqw;cursor:pointer;touch-action:manipulation
+}
+.stall #board.counter-world .station button[data-object]:focus-visible{outline:4px solid #1164ff;outline-offset:3px}
+.stall #board.counter-world .station button[data-object]:active{filter:brightness(.88)}
+.stall #board.counter-world .station .drop-here{outline:4px dashed #fff94f;outline-offset:-5px}
+.market-ghost{
+  position:fixed;z-index:1000;pointer-events:none;transform:translate(-50%,-50%);
+  padding:14px;max-width:180px;font-size:17px;font-weight:bold;
+}
+.stall #board.counter-world aside button[data-piece]:disabled{display:none}
+
+@media(prefers-reduced-motion:reduce){
+ [data-exchange-flight],[data-delivery-preview]{visibility:hidden!important}
+ .stall :is(.received-pouch,.carried-goods){opacity:1!important}
+}
+.stall .buyer{will-change:translate}
+
+@media(prefers-reduced-motion:reduce){
+ .stall #board .pointer[data-weighing]{transform:none!important}
+ .stall #board .buyer,.stall #board .buyer g{translate:none!important}
+ .stall #board .till-stamp{transform:translate(var(--stamp-home),24px)!important}
+}
+.stall #board.counter-world .station button[data-ga-action=big]{
+  border-radius:8%;background:linear-gradient(130deg,#bfeccb,#ebfbe0 45%,#bfeccb);
+  box-shadow:inset 0 0 0 3px #326953,inset 0 0 0 5px #daffca,0 4px 0 #194732;
+}
+
+.stall #board.wide-stall.counter-world .station button[data-object]:not([data-object="tool"]){
+  background:none;
+  border:none;
+  box-shadow:none;
+  color:#143f3b;
+}
+.stall #board.wide-stall .station button[data-object=bag]::before{display:none}
+.stall #board.wide-stall .station button[data-object]:focus-visible{
+  outline:4px solid #2d65f2;
+  outline-offset:0;
+}
+.stall #board.wide-stall .station button[data-object]:active{
+  outline:4px solid white;
+  outline-offset:-3px;
+}
+.stall .shop-art{pointer-events:none}
+@media(max-width:720px),(max-width:900px) and (orientation:portrait){
+  .stall .hang-direction{transform-origin:84px 224px;transform:rotate(90deg)}
+}
+
+.stall .shop-art [data-object]{
+  pointer-events:visiblePainted;cursor:grab;touch-action:none;outline-offset:2px;
+}
+.stall .shop-art [data-object]:focus-visible,.stall [data-scale]:focus-visible{
+  outline:4px solid #2762e1;
+}
+.stall .shop-art [data-object]:focus-visible{filter:drop-shadow(0 0 4px white)}
+.stall .shop-art [data-object]:active{filter:brightness(.84)}
+.stall .shop-art [data-object] text{pointer-events:none}
+.stall #art .shop-art [data-object=weight] text{font-size:34px!important}
+.stall .shop-art [data-ga-prompt=right] path:first-of-type{stroke:#9c3d0f;stroke-width:6px}
+.stall .shop-art .drop-here{outline:4px dashed #ffd357;outline-offset:2px}
+.stall #board .station svg:has(.shop-art [data-object]){touch-action:pinch-zoom}
+
+.stall .shop-art [data-object] text{pointer-events:all;cursor:pointer;user-select:none}
+.stall .basket,.stall .recipient,.stall [data-scale]{cursor:grab;touch-action:none}
+.stall .recipient{cursor:pointer}
+.stall .basket:focus-visible,.stall .recipient:focus-visible{outline:4px solid #ffde5e}
+.market-ghost.carried{background:none!important;border:none!important;box-shadow:none!important;padding:0}
+.market-ghost.carried svg{display:block;overflow:visible}
+
+.stall summary{min-height:44px;line-height:1.25}
+.stall #market-pause{font-size:18px;background:#ffefb6;color:#153f42;padding:0;min-height:44px;width:44px}
+dialog button{min-height:44px;min-width:66px}
+:focus-visible{outline:3px solid #c65100;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ aside svg:has(.shopping-list) .buyer{animation:market-breathe 3.8s ease-in-out infinite alternate}
+ @keyframes market-breathe{from{translate:0 0}to{translate:0 11px}}
+}
+.stall .station button[data-piece]:disabled{display:none!important}
+.stall h1{line-height:1.05}
+.stall summary{line-height:1.25}
+.stall h1 [data-ga-copy="title"]{display:block;line-height:1.2}
+
+.stall #board .station #hint .lamp{
+  display:inline-block;position:static;width:22px;height:25px;
+  vertical-align:middle;margin-right:3px;pointer-events:none
+}
+.stall #board .shop-art .stand{pointer-events:visiblePainted}
+@media (min-width:901px) and (min-height:530px) {
+ .stall #board{max-width:calc((100vh - 211px) * 2.285714)}
+ .stall main>small{display:inline-block;margin:0 1%;vertical-align:middle}
+ .stall main>details:not([open]){display:inline-block;vertical-align:middle;margin:0 2%}
+ .stall main>details summary{display:list-item;line-height:44px;cursor:pointer}
+ .stall #feedback{padding:3px 2%;font-size:18px;line-height:1.25}
+ .stall #my-orders{margin:3px 2%}
+}
+.stall aside svg .buyer{animation:none!important}
+
+.stall .shop-art g[data-ga-action=submit]:active path,
+.stall .shop-art g[data-ga-action=submit]:active rect{stroke:#ffeb74;stroke-width:6px}
+.stall .shop-art g[data-ga-action=submit]{touch-action:none}
+/* Leave room for both sides of the returned order to recoil within the till. */
+@keyframes refused{
+  0%,100%{transform:translateX(0) scaleX(1)}
+  25%{transform:translateX(1%) scaleX(.97)}
+  75%{transform:translateX(-1%) scaleX(.97)}
+}
+
+
+.stall main{min-height:100vh;isolation:isolate;position:relative}
+#awning{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:-1}
+.stall nav{background:none}.stall nav h1{background:#143f3b;color:#fffbe8}
+.stall #goal,.stall #order-note,.stall #feedback{width:fit-content;max-width:100%;background:none;color:#143f3b;margin:0}
+.stall #order-note{border-bottom:2px dashed #c5944b}
+.stall #feedback{font-weight:700}
+#order-help{display:none}
+@media(max-width:620px) and (max-aspect-ratio:1/1){
+.stall main:has(#hint[data-ga-action=hint]:enabled:not([hidden])) #order-help{display:grid;place-items:center;float:right;width:46px;height:46px;padding:0;margin:0 4px;background:#ffefa9;border:2px solid #986332}
+.stall #board{clear:both}
+}
+.stall .recipient:focus{outline:3px solid #ffde5e;outline-offset:1px}#order-help{min-width:56px}#order-help svg{width:20px;height:20px}#order-help span{color:#143f3b;font-size:16px;line-height:20px;white-space:nowrap}
+.stall #art .shop-art [data-ga-action=right]:active path,
+.stall #art .shop-art [data-ga-action=jump]:active path,
+.stall #art .shop-art [data-ga-action=left]:active path{stroke:#fff2b1;stroke-width:6px}
+.stall #art:has([data-ga-action=right]:active,[data-ga-action=jump]:active,[data-ga-action=left]:active) .pointer rect{fill:#9d3810;stroke:#ffdc66;stroke-width:5px}
+
+.stall .checking-payment .recipient .buyer>path:first-child{fill:#8df9da;stroke:#fff6d3;stroke-width:8px}
+.stall .checking-payment .shop-art>g[data-ga-action=submit]{filter:brightness(1.25)}
+.stall #art:not(:has(.pointer)) .till-stamp{will-change:transform}
+.stall #board button.correction{outline:4px solid #ffe253;outline-offset:1px}
+</style><main data-ga-art-stage><canvas id="awning" aria-hidden="true"></canvas><header><span>数学实验室 · 试玩中</span></header><nav><h1 id="title"><span data-ga-copy="title">清晨菜市</span><span style="display:block;font-size:18px" data-ga-copy="subtitle">称重估价</span></h1><b id="level"></b></nav><p id="goal"></p><div id="board" data-ga-world><section><svg id="art" viewBox="0 0 640 340"></svg><p id="readout" aria-live="polite"></p></section><aside><div id="controls"></div><p id="feedback" role="status"></p><button id="submit">提交方案</button><form id="apply" hidden><strong>换个情境 · 选做</strong><label for="answer"></label><input id="answer" autocomplete="off" placeholder="只填数字"><button type="submit">验证答案</button><p role="status"></p></form><button id="next" hidden>下一关 →</button><div class="row" style="margin-top:10px"><button id="reset">重来本关</button><button id="hint">看提示</button></div><details><summary>操作说明</summary>按 W 可让顾客稍等，不扣核对次数。原三关每单错三次将退单，可重新练习。完整新单点选后立即核对，也可以自己填数再点核对。专项可选卡核对或点“自己填数”，核对后按偏大偏小提示改错，再换一单试做（可看提示）。切换模式会重新开始。选好匿名编号后记录通过的关卡，未完成的操作不保存。离线文件仅供本页练习。</details></aside></div><footer></footer></main>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="integrated.js"></script>
+<script src="play.js"></script>
+</html>

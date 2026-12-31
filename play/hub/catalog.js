@@ -24,7 +24,7 @@ const catalogItems = [
   {"years":"4","kind":"专项","name":"未知数工厂","topic":"等量替换","href":"../lab/index.html?game=%E6%9C%AA%E7%9F%A5%E6%95%B0%E5%B7%A5%E5%8E%82","difficulty":"入门","key":"x-未知数工厂","total":6},
   {"years":"4","kind":"综合","name":"小小发明家","topic":"容量、成本与选型","href":"../lab/index.html?game=%E5%B0%8F%E5%B0%8F%E5%8F%91%E6%98%8E%E5%AE%B6","difficulty":"进阶","key":"x-小小发明家","total":2},
   {"years":"4","kind":"奥赛","name":"蜂巢连廊","topic":"O17 · 公共边","href":"../lab/index.html?game=%E8%9C%82%E5%B7%A2%E8%BF%9E%E5%BB%8A","difficulty":"挑战","key":"x-蜂巢连廊","total":3,"path":{"prerequisite":"x-围栏设计师","practice":"x-灯绳工坊","next":"trial-10","reason":"先沿围栏数外边。若多算接缝，回到直排灯绳数相邻的灯对，每对蜂巢相接后少两条外露边。再用字母表示拼桌时每桌新增的座位和两端的固定座位。"}},
-  {"years":"5","kind":"试玩","name":"清晨菜市","topic":"小数四则与估算","href":"../../games/primary/trial/index.html?id=01","difficulty":"入门","key":"trial-01","total":3},
+  {"years":"5","kind":"试玩","name":"清晨菜市","topic":"小数四则与估算","href":"../../games/primary/morning-market/game/index.html","difficulty":"入门","key":"trial-01","total":3},
   {"years":"5","kind":"试玩","name":"号码分拣站","topic":"因数、倍数与质合分类","href":"../../games/primary/trial/index.html?id=02","difficulty":"入门","key":"trial-02","total":3},
   {"years":"5","kind":"试玩","name":"分饼小铺","topic":"分数意义、除法与小数互化","href":"../../games/primary/trial/index.html?id=05","difficulty":"入门","key":"trial-05","total":3},
   {"years":"56","kind":"试玩","name":"气象观察台","topic":"相反意义的量与负数","href":"../../games/primary/trial/index.html?id=08","difficulty":"入门","key":"trial-08","total":3},
