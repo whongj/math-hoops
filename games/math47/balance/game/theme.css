@@ -67,3 +67,80 @@ header b,#grade{flex:initial;padding:3px 6px;background:var(--bg);border-radius:
 .balance #sparks,.balance #guideBot{will-change:transform;pointer-events:none}
 .balance #scene #sparks,.balance #scene .readout{position:absolute;inset:0;pointer-events:none;will-change:transform}
 .balance #actions button[data-ga-action="apply"]{color:#ffedc9;background:#432649;border:2px solid #edb766}
+
+.balance #scene{contain:layout paint}
+.balance #scene::after{opacity:.12}
+.balance #scene.pressed::after{opacity:1}
+.balance #feedback{contain:paint;will-change:transform}
+.balance #scene [data-brass],.balance button[data-ga-action]{touch-action:manipulation}
+
+.balance .robotPane{position:absolute;inset:0;pointer-events:none;contain:layout paint;will-change:transform}
+.balance .robotPane svg{display:block;width:100%;height:100%}
+.balance #scene .readout{contain:paint;clip-path:inset(79% 30% 0)}
+.balance #panel,.balance #actions{contain:layout}
+
+/* 720 by 432 world, centered like SVG preserveAspectRatio="xMidYMid meet". */
+.balance .robotPane{container-type:size}
+.balance .robotPane{
+ inset:0;
+ position:absolute;
+ contain:layout;will-change:auto
+}
+.balance .guideTile{
+ position:absolute;left:max(0px,50cqw - 83.333333cqh);top:max(0px,50cqh - 30cqw);
+ width:min(20.277778cqw,33.796296cqh);height:min(29.62963cqh,17.777778cqw);contain:layout paint;will-change:transform
+}
+.balance #scene .guideTile svg{width:100%;height:100%;max-height:none}
+.balance #guideBot{will-change:auto}
+.balance #scene .seal{will-change:transform}
+.balance #actions button,.balance #panel .qty{contain:paint;will-change:transform}
+.balance button[data-ga-action]:hover:not(:disabled){filter:none;border-color:var(--a)}
+
+.balance #scene .readout .lockDisplay{
+ width:240px;height:64px;max-height:none;overflow:hidden;
+ contain:paint;will-change:transform
+}
+.balance #scene .seal{will-change:auto}
+.balance #clue{contain:paint}
+
+.lockCue{display:none}
+#scene.showLock .lockCue{display:inline}
+
+.balance #scene .worldLock{
+ position:absolute;left:50%;top:max(24px,50cqh - min(21.666667cqw,36.111111cqh));
+ width:clamp(44px,min(14.444444cqw,24.074074cqh),110px);aspect-ratio:1;
+ min-width:44px;min-height:44px;translate:-50% -50%;pointer-events:auto;
+ padding:0;border:2px solid #f6cc76;border-radius:50%;background:#432649
+}
+.balance #scene .worldLock svg{width:100%;height:100%;max-height:none;overflow:visible}
+.balance #scene .worldLock:focus-visible{outline:3px solid white;outline-offset:-6px}
+.balance #scene .worldLock:hover:enabled{background:#76374c}
+
+.worldLock span{
+ position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);
+ width:max-content;white-space:nowrap;line-height:1.2;font-size:clamp(16px,2.4cqw,20px);
+ padding:3px 7px;border-radius:10px;background:#321e42;color:#ffdf8e;
+ border:1px solid #ffc36b;pointer-events:auto
+}
+.lockNote{display:grid;text-align:center;padding:4px 0;color:#ffe4a2}
+.lockNote strong{font-size:18px}
+
+@media(max-width:680px) and (orientation:portrait){
+ .balance #scene,.balance #scene>svg{max-height:none}
+ .worldLock span{padding:1px 4px;top:100%}
+}
+
+
+.balance #panel button.qty{
+ width:100%;min-width:0;min-height:44px;padding:3px;gap:5px;
+ color:#ffe4a2;background:#30223e;border:2px solid #eeb965;border-radius:12px
+}
+.balance #panel button.qty::after{content:'';border:5px solid transparent;border-top-color:currentColor;margin-top:6px}
+#amountDialog{width:min(360px,94%);padding:14px;text-align:center}
+#amountDialog h2{font-size:20px}
+#amountDialog .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#amountDialog button{padding:4px;min-height:44px;font-size:18px}
+#amountDialog button[aria-pressed=true]{background:#ffca67;color:#221b37}
+#cancelAmount{width:100%}
+.balance .worldLock{will-change:transform}
+.balance #grade{contain:paint}

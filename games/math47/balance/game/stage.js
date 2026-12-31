@@ -89,39 +89,61 @@ window.__GA_LIFE__=()=>{
   }
   ctx.restore()
  }
- let actor,sparks,timer,react,tick
+ let actor,sparks,timer,react,tick,raf,started,drift=0,driftAt=0
  function paint(){
-  if(document.documentElement.dataset.gaState==='paused'&&!reduced.matches)return
+  if((document.hidden||document.documentElement.dataset.gaState==='paused')&&!reduced.matches)return
   // Prioritize the moving lock and guide before refreshing the backdrop.
-  if(reduced.matches||!react||tick>=6)dust(reduced.matches?null:Math.floor(tick/6))
+  if(reduced.matches||!react||tick>=20)dust(reduced.matches?null:Math.floor(tick/6))
   const dt=react&&!reduced.matches?Math.min(1,tick/20):1
   const pop=dt===1?0:Math.sin(dt*Math.PI)*(1-dt)
-  if((react&&tick<=20)||reduced.matches)actor.style.transform=`translateY(${-24*pop}px) rotate(${30*pop}deg)`
-  const y=reduced.matches?0:Math.round(16*Math.sin(tick/12))
+  if((react&&tick<=20)||reduced.matches)actor.style.transform=`translateY(${-100*24*pop/128}%) rotate(${30*pop}deg)`
+  if(!reduced.matches){
+   const now=performance.now()
+   if((react&&tick<3)||now-driftAt<90)return
+   drift+=Math.min(120,now-driftAt)/360
+   driftAt=now
+  }else drift=0
+  const y=reduced.matches?0:Math.round(16*Math.sin(drift))
   const offset=`translateY(${y}px)`
   if(sparks.style.transform!==offset)sparks.style.transform=offset
-  tick+=tick<20?1:3
+ }
+ function cancel(){
+  clearTimeout(timer)
+  cancelAnimationFrame(raf)
  }
  function schedule(){
-  clearTimeout(timer)
-  if(!actor||!sparks)return
-  paint()
-  // After the guide finishes reacting, only the slowly drifting motes move.
-  if(!reduced.matches)timer=setTimeout(schedule,tick<=20?30:90)
+  cancel()
+  if(!actor||!sparks||document.hidden)return
+  if(reduced.matches){paint();return}
+  const t=Math.floor((performance.now()-started)/30)
+  if(t!==tick){
+   tick=tick<20&&t>=20?20:t
+   paint()
+  }
+  if(react&&tick<20)raf=requestAnimationFrame(schedule)
+  else timer=setTimeout(schedule,90)
  }
- // Let the compositor present a press before drawing more ambient frames.
  document.addEventListener('pointerdown',event=>{
   if(!event.isPrimary||event.button!==0||reduced.matches)return
   if(!event.target.closest('[data-ga-action],[data-brass]'))return
-  clearTimeout(timer)
+  cancel()
   timer=setTimeout(schedule,120)
  },{passive:true})
- window.stageAction=action=>{
-  actor=document.getElementById('guideBot')
+ window.stageAction=(action,state)=>{
+  actor=document.querySelector('.guideTile')
   sparks=document.getElementById('sparks')
   react=!!action
-  tick=0
+  started=performance.now()
+  // Time spent reading the cover must not carry over into the first move.
+  // Keep the existing drift through subsequent actions in the same room.
+  if(!react&&!state.turn){
+   drift=0
+   driftAt=started
+   if(sparks)sparks.style.transform='translateY(0px)'
+  }
+  tick=-1
   schedule()
  }
+ document.addEventListener('visibilitychange',schedule)
  reduced.addEventListener('change',schedule)
 })()
