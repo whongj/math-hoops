@@ -19,6 +19,7 @@ function flowTo(value){
  $('pause').hidden=value!=='playing';$('reset').hidden=value!=='ended'
 }
 function training(s,live){
+ $('scene').inert=false
  const q=GAME_RULES.env.observe(s)
  $('title').textContent='连题特训';$('grade').textContent='第 '+q.question+' / '+q.total+' 题';$('steps').innerHTML=''
  $('scene').textContent=q.prompt;$('clue').textContent='得分 '+q.score+' · 目标 '+q.target
@@ -26,16 +27,41 @@ function training(s,live){
  $('feedback').className='';$('feedback').innerHTML='<span id="guide">'+(live?'':q.score>=q.target?'挑战成功':'再试一次')+'</span>'
  $('actions').innerHTML=live?api.legalActions().filter(a=>!a.idle).map(a=>button(a.id,a.label,'primary')).join(''):''
 }
-// Visible destination of each tap. A fixed-height reading keeps the next
-// button in place when negative values, degrees or multiple units cycle.
-function dialControl(l,v,s,i,focused){
- const [name,opts,unit]=l.dials[i]
- const now=name+' '+v[i]+unit
- const next=opts[(s.pos[i]+1)%opts.length]+unit
- const hint='下次 '+next
- const html=button(T.ids[i],now,'dial',focused)
- return html.replace('aria-label="'+esc(now)+'"','aria-label="'+esc(now+'，'+hint)+'"')
-   .replace('</span>','<small class="upcoming">'+esc(hint)+'</small></span>')
+
+function meter(s,l,v){
+ const status=s.end==='pass'?'pass':s.end?'fail':'working'
+ const value=s.end==='pass'?'裁切完成':s.end?s.remaining===0?'材料用尽':'重新裁切':l.g?'间距 '+Number((v[1]-v[0]).toFixed(3)):'边长 '+v[0]+'米'
+ const symbol=status==='pass'?'M6 21L17 32L37 9':status==='fail'?'M8 8L34 34M34 8L8 34':'M7 30L17 10L26 30L36 10'
+ const scene=$('scene')
+ let gauge=scene.querySelector('.gauge')
+ if(!gauge||gauge.level!==s.i){
+  const bars=l.dials.map(([,opts],j)=>opts.map((_,i)=>'<rect x="'+(62+i*39)+'" y="'+(j?30:7)+'" width="31" height="'+(l.g?15:37)+'" rx="4"/>').join('')).join('')
+  if(!gauge){
+   gauge=document.createElement('div')
+   scene.appendChild(gauge)
+  }
+  gauge.innerHTML='<svg viewBox="0 0 226 50" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="8"/>'+bars+'</svg><b></b>'
+  gauge.level=s.i
+  gauge.parts={symbol:gauge.querySelector('path'),caption:gauge.querySelector('b'),bars:gauge.querySelectorAll('rect')}
+ }
+ const parts=gauge.parts
+ if(parts.status!==status){
+  gauge.className='gauge '+status
+  parts.symbol.setAttribute('d',symbol)
+  parts.status=status
+ }
+ if(parts.value!==value){
+  parts.caption.textContent=value
+  parts.value=value
+ }
+ const settings=s.pos.join(',')
+ if(parts.settings!==settings){
+  let n=0
+  l.dials.forEach(([,opts],j)=>opts.forEach((_,i)=>{
+   parts.bars[n++].setAttribute('fill',i===s.pos[j]?'currentColor':'#59617d')
+  }))
+  parts.settings=settings
+ }
 }
 function draw(){
  cancelAnimationFrame(frame)
@@ -48,55 +74,72 @@ function draw(){
  $('title').textContent=api.status()==='won'?'六关全通！':l.title
  $('grade').textContent=(s.i+1)+' / 6'+(s.turn?' · 操作 '+s.turn:'')
  $('steps').innerHTML=P.levels.map((_,i)=>'<i class="'+(i<s.i||done&&i===s.i?'past':i===s.i?'now':'')+'"></i>').join('')
- $('scene').innerHTML=showScene(s,lastAction)
+ paintGarden($('scene'),s,lastAction)
+ meter(s,l,v)
+ $('scene').inert=flow==='ready'
  stageAction(lastAction,s);lastAction=null
- $('clue').textContent=s.end?(done?'本关通过':live?'再试一次':'本轮结束'):acted?P.then:P.stageGoal(l,v,s)
+ $('clue').textContent=s.end?(done?'本关通过':!live?'次数用尽，本轮结束':
+  s.remaining<0?'前两关可无限重试，第三关起限次':
+  '还可试 '+s.remaining+' 次，用尽则本轮结束'):acted?P.then:P.stageGoal(l,v,s)
  let count=s.remaining>0?'余 '+s.remaining+' 次':'可重试'
- $('panel').innerHTML='<div class="brief">'+esc(l.brief)+'</div><div class="dials">'+l.dials.map(([name,opts,unit],i)=>
-  dialControl(l,v,s,i,first&&i===0)).join('')+'</div>'
+ $('panel').innerHTML='<div class="brief">'+esc(l.brief)+'</div><div class="readings">'+
+  l.dials.map(([name,opts],i)=>name+' '+v[i]+' → '+opts[(s.pos[i]+1)%opts.length]+' 米').join(' · ')+'</div>'
  $('feedback').className=done?'good':s.end?'bad':''
  $('feedback').innerHTML='<span id="guide" data-ga-preview'+(s.end==='fail'?' data-ga-cause="fail"':acted?' data-ga-confirmed="x"':'')+'></span>'
  const info=s.action==='hint'?l.hint:first?P.open:acted?P.confirm:P.preview?.(l,v,s)||'再点切换 · '+count
  $('guide').textContent=s.end?s.msg:info
- $('actions').innerHTML=s.end?button(done?'next':'retry',done?(s.i===5?'再玩一轮':'下一关'):live?'重试本关':'从头再来','primary'):button('go',P.go+(s.remaining>0?' · '+count:''),'primary')
+ $('actions').innerHTML=s.end?button(done?'next':'retry',done?(s.i===5?'再玩一轮':'下一关'):live?'重试本关':'从头再来','primary'):''
  if(s.end){
   $('actions').firstElementChild.dataset.gaUi=done&&s.i===5||!live?'restart':done?'next':'retry'
   $('panel').innerHTML=''
  }
  if(focusId){
-  const focus=document.querySelector('[data-ga-action="'+focusId+'"]:not(:disabled)')||document.querySelector('#panel button,#actions button')||$('reset')
+  const focus=document.querySelector('[data-ga-action="'+focusId+'"]:not(:disabled)')||document.querySelector('#scene button,#panel button,#actions button')||$('reset')
   focus.focus({preventScroll:true})
  }
 }
-function start(){flowTo('playing');draw()}
+function start(){
+ flowTo('playing');draw()
+ document.querySelector('#scene button,#actions button')?.focus({preventScroll:true})
+}
 function reset(){api.reset(1);flowTo('ready');draw();$('start').focus()}
 function pause(){if(flow==='playing'){flowTo('paused');$('rest').showModal()}}
-function resume(){$('rest').close();flowTo('playing');$('pause').focus()}
+function resume(){$('rest').close();flowTo('playing');window.resumeGarden();$('pause').focus()}
 function release(){
  clearTimeout(releaseTimer)
- if(held){held.removeAttribute('style');held=null}
+ if(held){held.classList.remove('pressed');held=null}
 }
 document.addEventListener('pointerdown',e=>{
- if(!e.target.closest('button[data-ga-action]:enabled,.object')||flow!=='playing'||!e.isPrimary)return
- release();held=document.querySelector('#scene .seal rect')
- if(held)held.style.fill='#087562'
-})
+ if(e.button!==0||!e.isPrimary||flow!=='playing'||!e.target.closest('button[data-ga-action]:enabled'))return
+ release();held=document.querySelector('#scene .gauge')
+ if(held)held.classList.add('pressed')
+},{passive:true})
 window.addEventListener('pointerup',()=>{if(held)releaseTimer=setTimeout(release,240)})
 for(const ev of ['pointercancel','blur'])window.addEventListener(ev,release)
+document.addEventListener('visibilitychange',release)
 document.addEventListener('click',e=>{
- const b=e.target.closest('button[data-ga-action]'),o=e.target.closest('[data-tool],[data-deploy]')
- if(!b&&!o||b?.disabled||o&&(flow!=='playing'||game.S.end))return
+ const b=e.target.closest('button[data-ga-action]')
+ if(!b||b.disabled)return
  release()
- const id=b?b.dataset.gaAction:o.dataset.deploy?'go':T.ids[+o.dataset.tool]
+ const id=b.dataset.gaAction
  if(flow==='ended'){api.reset(1);flowTo('playing')}
  else if(flow!=='playing'||!api.step(id))return
+ // Only a successful kernel step may commit a cut. Give the instrument
+ // its own paint before removing the saw and mounting the result scene.
+ if(id==='go'&&!game.S.drill&&game.S.end){
+  holdGarden()
+  meter(game.S,T.level(game.S),T.selected(game.S))
+  cancelAnimationFrame(frame)
+  frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(draw)})
+  return
+ }
  draw()
  if(id==='wait'&&!game.S.end)$('guide').textContent=T.level(game.S).hint
 })
 $('manual').textContent=P.intro
 $('book').onclick=()=>{
  const l=T.level(game.S)
- if(!game.S.drill)$('manual').innerHTML='<p>'+esc(P.intro)+'</p><p>点按切换，可循环选择。'+esc(l.hint)+'</p>'+
+ if(!game.S.drill)$('manual').innerHTML='<p>'+esc(P.intro)+'</p><p>点花圃换边长，点木桩移边界，点木料上的手锯裁切。'+esc(l.hint)+'</p>'+
   l.dials.map(([title,opts,unit])=>'<p>'+esc(title)+'　'+esc(opts.join(' / '))+esc(unit)+'</p>').join('')
  $('help').showModal()
 }

@@ -20,13 +20,13 @@ const lessons=[
 ]
 const levels=lessons.map(([title,d,n,g,opts,h])=>stage(title,(d===2?'面积 ':'体积 ')+n+(d===2?' 平方米':' 立方米')+(g?'，间距 '+g+' 米':''),opts.map((a,i)=>dial(!g?'边长':i?'上界':'下界',a,'米')),h,{d,n,g}))
 window.Expedition={
- version:'1.3.1',title:'造景师',goal:'按面积裁出方形花圃',intro:'试切边长，核对面积或体积。金线标出目标正面。遇到开不尽的数，用两个正数夹住真实边长。',go:'裁切材料',
- open:'点花圃调边长',confirm:'边长调到 4 米',then:'点裁切材料',rule:{area:16},flip:25,boundary:'边长 4 米能裁出 16 平方米的花圃。改为 25 平方米就不够。',
- stageGoal(l){return l.g?(l.d===3?'用两端夹住立方根，点木板裁切':'用两端夹住平方根，点木板裁切'):l.d===3?'按体积裁出立方花盆':this.goal},
+ version:'1.3.10',title:'造景师',goal:'按面积裁出方形花圃',intro:'试切边长，核对面积或体积。金线标出目标正面。遇到开不尽的数，用两个正数夹住真实边长。',go:'裁切材料',
+ open:'点花圃调边长',confirm:'边长调到 4 米',then:'点右上角锯子裁切材料',rule:{area:16},flip:25,boundary:'边长 4 米能裁出 16 平方米的花圃。改为 25 平方米就不够。',
+ stageGoal(l){return l.g?(l.d===3?'用两端夹住立方根，点锯子裁切':'用两端夹住平方根，点锯子裁切'):l.d===3?'按体积裁出立方花盆':this.goal},
  levels,preview(l,[a,b]){
   if(!l.g)return '点花圃或花盆换边长。'
   if(a>=b)return (a>b?'下界超过上界。':'两端重合。')+'请把上界移到下界右侧。'
-  return '点上下标记调两端，当前间距 '+fmt(b-a)+' 米。'
+  return '点金色和蓝色木桩调两端，当前间距 '+fmt(b-a)+' 米。'
  },test(l,v,c,i){
   const [a,b]=v,n=i?l.n:c.area,lo=a**l.d,hi=b**l.d,exact=!l.g
   const ok=a>0&&(exact?lo===n:lo<n&&hi>n&&near(b-a,l.g))

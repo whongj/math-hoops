@@ -1,13 +1,14 @@
 // Scene backdrop and the floating guide. Coordinates are CSS pixels.
 (()=>{
-const canvas=document.querySelector('#stage'),ctx=canvas.getContext('2d')
+const canvas=document.querySelector('#stage'),ctx=canvas.getContext('2d',{alpha:false})
 function scenery(){
  const w=innerWidth,h=innerHeight,d=devicePixelRatio,sty=getComputedStyle(document.body)
  canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.scale(d,d)
  const ink=sty.getPropertyValue('--a'),glow=sty.getPropertyValue('--hi')
- const gradient=ctx.createRadialGradient(w*.7,h*.38,0,w*.7,h*.38,w*.88)
- gradient.addColorStop(0,sty.getPropertyValue('--panel'));gradient.addColorStop(1,sty.getPropertyValue('--bg'))
- ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h)
+ ctx.fillStyle=sty.getPropertyValue('--bg')
+ ctx.fillRect(0,0,w,h)
+ ctx.fillStyle='#30253d'
+ ctx.fillRect(0,0,w,Math.round(h*.32))
  const line=(x,y,b,c)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(b,c);ctx.stroke()}
  const ring=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()}
  ctx.strokeStyle=ink;ctx.globalAlpha=.08
@@ -58,42 +59,60 @@ window.__GA_LIFE__=()=>{
 ;(()=>{
  const stage=document.getElementById('stage'),c=stage.getContext('2d')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- let start=-2000,last=-100,base=null,actor,waves,birds
- window.stageAction=(action,s)=>{
-  start=action?performance.now():-2000
-  actor=document.getElementById('guideBot')
-  waves=document.querySelectorAll('.wave');birds=document.querySelectorAll('.bob')
-  
- }
- function snapshot(){
-  base=document.createElement('canvas');base.width=stage.width;base.height=stage.height
+ let actor,gauge,base,marks=[],timer,raf,start=0,hasAction=false
+ function cache(){
+  base=document.createElement('canvas')
+  base.width=stage.width;base.height=stage.height
   base.getContext('2d').drawImage(stage,0,0)
+  marks=[]
  }
- snapshot();addEventListener('resize',snapshot)
- function animate(t){
-  requestAnimationFrame(animate)
-  if(document.documentElement.dataset.gaState==='paused')return
-  const quiet=reduced.matches, dt=quiet?1:Math.min(1,Math.max(0,(t-start)/600))
-  const pop=Math.sin(dt*Math.PI)*(1-dt)
-  if(actor){
-   actor.setAttribute('transform','translate(0 '+(quiet?0:8*Math.sin(t/340)-24*pop)+') rotate('+(quiet?0:30*pop)+')')
-   // Keep the reading still as the guide reacts, including on a live motion setting change.
-   for(const el of waves)el.setAttribute('transform','translate('+(quiet?0:18*Math.sin(t/540))+',0)')
-   for(const el of birds)el.setAttribute('transform','translate(0,'+(quiet?0:11*Math.sin(t/490))+')')
+ cache();addEventListener('resize',cache)
+ function dust(phase){
+  const w=stage.width,h=stage.height,d=devicePixelRatio
+  const r=Math.max(2,Math.min(8,innerWidth/190))*d,pad=Math.ceil(r+2)
+  c.save();c.resetTransform();c.globalAlpha=1
+  for(const [x,y] of marks)c.drawImage(base,x-pad,y-pad,pad*2,pad*2,x-pad,y-pad,pad*2,pad*2)
+  marks=[]
+  if(phase!==null){
+   c.fillStyle='#a6ffe2';c.globalAlpha=.36
+   c.beginPath()
+   for(let i=0;i<42;i++){
+    const x=Math.round((w*(i*.618%1)+phase*4*d)%w)
+    const y=Math.round(h*(i*.3827%1)+Math.sin(phase/6+i)*18*d)
+    c.moveTo(x+r,y);c.arc(x,y,r,0,Math.PI*2)
+    marks.push([x,y])
+   }
+   c.fill()
   }
-  // Use a common timeline for particles. Never accumulate the delay of a skipped frame.
-  const tick=Math.floor(t/64)*64
-  if(tick===last)return
-  last=tick
-  const w=innerWidth,h=innerHeight
-  c.globalAlpha=1;c.drawImage(base,0,0,w,h)
-  if(quiet)return
-  c.fillStyle=getComputedStyle(document.body).getPropertyValue('--hi')
-  c.globalAlpha=.36
-  for(let i=0;i<42;i++){
-   const x=(w*(i*.618%1)+tick*.026)%w,y=h*(i*.3827%1)+Math.sin(tick/710+i)*18
-   c.beginPath();c.arc(x,y,Math.max(2,Math.min(8,w/190)),0,Math.PI*2);c.fill()
+  c.restore()
+ }
+ function stop(){clearTimeout(timer);cancelAnimationFrame(raf)}
+ function run(){
+  stop()
+  const quiet=reduced.matches
+  if(document.hidden||document.documentElement.dataset.gaState==='paused'&&!quiet)return
+  const elapsed=performance.now()-start
+  const dt=quiet||!hasAction?1:Math.min(1,elapsed/560)
+  const pop=dt===1?0:Math.sin(dt*Math.PI)*(1-dt)
+  if(actor)actor.setAttribute('transform','translate(0 '+(quiet?0:8*Math.sin(elapsed/340)-24*pop)+') rotate('+(30*pop)+')')
+  if(gauge)gauge.style.transform='translateY('+(-19*pop)+'%)'
+  if(dt<1)raf=requestAnimationFrame(run)
+  else{
+   dust(quiet?null:Math.floor(elapsed/144))
+   if(!quiet)timer=setTimeout(run,144)
   }
  }
- requestAnimationFrame(animate)
+ window.holdGarden=()=>{
+  stop()
+  if(gauge)gauge.style.transform='none'
+ }
+ window.stageAction=action=>{
+  actor=document.getElementById('guideBot')
+  gauge=document.querySelector('#scene .gauge')
+  start=performance.now();hasAction=!!action
+  run()
+ }
+ reduced.addEventListener('change',run)
+ document.addEventListener('visibilitychange',run)
+ window.resumeGarden=run
 })()

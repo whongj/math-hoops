@@ -98,3 +98,43 @@ header .activity{font-weight:600;letter-spacing:.02em;color:var(--a)}
 @media(max-height:650px) and (orientation:portrait){.dial .upcoming{display:none}.dial{min-height:44px}}
 
 body.garden{--bg:#231c31;--panel:#3b3046;--a:#ffc4c1;--hi:#a6ffe2;--zenith:#4a3a63;--horizon:#b7738f}
+
+#scene{position:relative;max-height:none}
+#scene>svg{display:block;width:100%;height:auto;max-height:none;aspect-ratio:5/3}
+
+#scene{container-type:inline-size}
+#scene .material{position:absolute;display:block;margin:0;padding:0;border:none;background:transparent;
+ box-shadow:none;min-width:44px;min-height:44px;touch-action:manipulation;color:white}
+#scene .material svg{width:100%;height:100%;display:block;max-height:none}
+#scene .material span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ font-size:clamp(16px,3.7cqw,28px);font-weight:800;line-height:1.08;white-space:nowrap;
+ color:#162542;border:0;pointer-events:auto}
+#scene .material span.blade{top:103%;background:#ffdb86;border-radius:3px;padding:1px 3px}
+#scene .material span.bed{top:-13%;padding:2px 6px;background:#162542;color:#ffdb86;border-radius:5px}
+#scene .material span.stake{width:max-content;white-space:pre-line;word-break:keep-all;line-height:1.04;color:#10203d}
+#scene .material[data-ga-action=x] span.stake{background:#ffd06d}
+#scene .material[data-ga-action=y] span.stake{background:#8accff}
+#scene .material[data-ga-prompt] span.bed{background:#a6ffe2;color:#10203d}
+#scene button.material[data-ga-prompt]{outline:3px solid #a6ffe2;outline-offset:1px;
+ box-shadow:0 0 0 6px #162542,0 0 15px 6px #a6ffe2a6}
+#scene button.material[data-ga-prompt]:focus-visible{outline:3px dashed #fff;outline-offset:1px}
+@media(hover:hover){#scene .material:hover svg{filter:brightness(1.1)}}
+@media(prefers-reduced-motion:no-preference){#scene .material:active svg{transform:scale(.96)}}
+.gauge{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;
+ line-height:1.1;border-radius:10px;font-size:clamp(16px,3.5cqw,26px);font-weight:bold}
+#scene button:focus-visible{outline:3px solid white;outline-offset:-4px}
+
+.gauge{bottom:1.5%;left:34%;width:32%;height:22%;border:0;background:#25304c;color:#fff5d8}
+.gauge svg{height:46%;width:95%;max-height:none}
+.gauge.pass{background:#065b50;color:#aaffd4}
+.gauge.fail{background:#81243a;color:#ffe1c5}
+.gauge.pressed{background:#076060;color:#fff}
+[data-ga-state=ready] .material{pointer-events:none}
+#actions:empty{margin:0}
+.readings{color:#ffdc88}
+
+#scene{contain:layout paint}
+#scene .gardenSky{contain:paint}
+#scene>svg.gardenGuide{position:absolute;top:0;left:0;width:20.277778%;height:29.62963%;
+ aspect-ratio:146/128;pointer-events:none;contain:paint;will-change:transform}
+#scene .gauge{contain:layout paint;will-change:transform}
