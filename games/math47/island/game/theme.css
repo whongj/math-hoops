@@ -117,3 +117,61 @@ body.island{--bg:#0c172c;--panel:#18304a;--a:#92f3de;--hi:#ffcf80;--zenith:#1b2c
  #scene>svg{display:block;aspect-ratio:5/3}
  #clue{font-size:16px;line-height:1.35}
 }
+
+.island #scene{isolation:isolate;will-change:transform}
+.island #scene::after{inset:83% auto auto 33.5%;width:33%;height:12%;border:0;border-radius:12px;background:#ffd26b45;transform:translateZ(0)}
+.island #scene .field,.island #scene [data-tool]{touch-action:manipulation}
+
+.island #scene>.slip{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:transform}
+.island #scene>svg:first-child{display:block;contain:paint}
+.island #scene .field{filter:none}
+.island button{touch-action:manipulation}
+
+.island #feedback.holding{outline:3px solid #ffd26b;outline-offset:-3px;box-shadow:inset 0 0 0 6px #ffd26b40}
+
+
+.island #scene [data-deploy]:focus-visible{outline:4px solid #fff7dc;outline-offset:3px}
+
+.island #scene{contain:layout paint}
+.island #scene>.slip{contain:paint}
+
+.island #scene>.slip{inset:80.555556% auto auto 30%;width:40%;height:16.666667%;aspect-ratio:4}
+.island #feedback{contain:paint;will-change:transform}
+.island .layout{background-image:none;box-shadow:none}
+
+.island #scene::after{opacity:.12;will-change:opacity}
+.island #scene.pressed::after{opacity:1}
+.island #scene [data-deploy]{-webkit-tap-highlight-color:transparent}
+.island #scene [data-deploy]:active{opacity:1}
+@media (hover:none){
+ .island #scene .field:hover,.island #scene [data-tool]:hover{filter:none}
+}
+
+.island #scene [data-deploy]:focus:not(:focus-visible),
+.island #scene [data-deploy][aria-disabled=true]{outline:none}
+
+.island #scene>.receipt-stamp{
+ position:absolute;inset:80.555556% auto auto 30%;width:40%;height:16.666667%;
+ object-fit:contain;pointer-events:none;opacity:0;contain:paint;will-change:opacity
+}
+.island #scene>.slip{will-change:opacity}
+@media(forced-colors:active){
+ .island #scene>.receipt-stamp{display:none}
+ .island #scene>.slip{opacity:1!important}
+}
+
+/* The survey slip provides the press feedback. Avoid an SVG filter
+   covering every path on the vessel during pointer transitions. */
+.island #scene [data-deploy].field:hover{filter:none}
+@media(forced-colors:active){
+ .island #scene>.slip>g{display:inline!important}
+}
+
+.island #scene [data-send-label]{cursor:pointer;touch-action:manipulation;
+ user-select:none;-webkit-tap-highlight-color:transparent}
+
+.island #scene .navigator{
+ position:absolute;left:0;top:0;width:20.277778%;height:29.62963%;
+ pointer-events:none;contain:layout paint;will-change:transform
+}
+.island #scene .navigator svg{display:block;width:100%;height:100%;max-height:none}

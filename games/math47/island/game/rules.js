@@ -32,7 +32,7 @@ const voyages=[
 const levels=voyages.map(([title,N,n,opts,hint],i)=>stage(title,N+' 户，限访 '+n+' 户',opts.map((a,j)=>dial(['估计','养鱼占比','抽样'][j],a,['户','%',''][j])),hint,{N,n,seed:2026+i}))
 const samples=levels.map(l=>Object.fromEntries(['全岛','码头','加倍'].map(kind=>[kind,survey(l.N,l.n,l.seed,kind)])))
 const view=(l,v)=>samples[l.seed-2026][v[2]||'全岛']
-window.Expedition={version:'1.6.10',directChoice:true,pressLayer:true,touchCue:true,showAttempts:true,fieldFirst:true,denseLights:true,pressFeedback:true,numberFeedback:true,retryLabels:true,clearReadings:true,reviewBeforeSubmit:true,
+window.Expedition={version:'1.6.57',directChoice:true,pressLayer:true,touchCue:true,showAttempts:true,fieldFirst:true,denseLights:true,pressFeedback:true,numberFeedback:true,retryLabels:true,clearReadings:true,reviewBeforeSubmit:true,
  title:'海岛普查',goal:'估算全岛养鱼户数',intro:'船员从打乱的名单中抽户。用养鱼样本估计户数，给金色扇区选比例。每访一户一枚，预览免费，只为最终方案付费。',go:'提交调查',
  open:'点岛下方的户数按钮选估计值',confirm:'估计数改为 20 户',then:'点调查船提交调查',rule:{total:100},flip:150,boundary:'10 户有 2 户养鱼，按比例推至 100 户是 20 户。总体改成 150 户应估为 30 户。',
  levels,view,preview(l,v){return v.length<2?'点房屋循环调估计，点下方数字直选。样本不变。':v.length===2?'点下方数字选户数，点圆图调占比。':'点左下角换抽样，数字选户数，圆图调占比。'},

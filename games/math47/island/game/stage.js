@@ -1,13 +1,28 @@
 // Scene backdrop and the floating guide. Coordinates are CSS pixels.
 (()=>{
-const canvas=document.querySelector('#stage'),ctx=canvas.getContext('2d')
+const canvas=document.querySelector('#stage'),ctx=canvas.getContext('2d',{alpha:false})
 function scenery(){
  const w=innerWidth,h=innerHeight,d=devicePixelRatio,sty=getComputedStyle(document.body)
  canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.scale(d,d)
  const ink=sty.getPropertyValue('--a'),glow=sty.getPropertyValue('--hi')
- const gradient=ctx.createRadialGradient(w*.7,h*.38,0,w*.7,h*.38,w*.88)
- gradient.addColorStop(0,sty.getPropertyValue('--panel'));gradient.addColorStop(1,sty.getPropertyValue('--bg'))
- ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h)
+ // Chart depth bands are static. Paint them only when the viewport changes.
+ ctx.fillStyle=sty.getPropertyValue('--bg')
+ ctx.fillRect(0,0,w,h)
+ const depth=(level,paint)=>{
+  ctx.beginPath()
+  ctx.moveTo(0,0)
+  ctx.lineTo(w,0)
+  ctx.lineTo(w,h*(level-.08))
+  ctx.bezierCurveTo(w*.68,h*(level+.15),w*.54,h*(level-.25),w*.27,h*level)
+  ctx.quadraticCurveTo(w*.12,h*(level+.12),0,h*(level+.05))
+  ctx.closePath()
+  ctx.fillStyle=paint
+  ctx.fill()
+ }
+ depth(.82,'#102039')
+ depth(.63,'#12253e')
+ depth(.44,'#152a44')
+ depth(.25,sty.getPropertyValue('--panel'))
  const line=(x,y,b,c)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(b,c);ctx.stroke()}
  const ring=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()}
  ctx.strokeStyle=ink;ctx.globalAlpha=.08
@@ -55,53 +70,133 @@ window.__GA_LIFE__=()=>{
  return {actors:[{id:'guide',role:'npc',revision,state:pose,action,x:rect.left+rect.width/2-world.left,y:rect.top-world.top,height:rect.height}]}
 }
 })()
+// Move only the guide during a reaction. Use elapsed presentation time, not a
+// compositor animation that keeps advancing after the simulation pauses.
 ;(()=>{
- const stage=document.getElementById('stage'),c=stage.getContext('2d')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- let start=-2000,last=-100,base=null,actor,waves,birds
- window.stageAction=(action,s)=>{
-  start=action?performance.now():-2000
-  actor=document.getElementById('guideBot')
-  waves=document.querySelectorAll('.wave');birds=document.querySelectorAll('.bob')
-  
+ let actor,frame,elapsed,last
+ const paused=()=>document.hidden||document.documentElement.dataset.gaState==='paused'
+ function stop(){
+  cancelAnimationFrame(frame)
+  actor?.style.removeProperty('transform')
+  actor=null
  }
- function snapshot(){
-  base=document.createElement('canvas');base.width=stage.width;base.height=stage.height
-  base.getContext('2d').drawImage(stage,0,0)
+ function paint(){
+  const t=Math.min(1,elapsed/520)
+  const rise=Math.sin(Math.PI*Math.sqrt(t))
+  actor.style.transform='translateY('+(-14*rise*100/128)+'%) rotate('+(14*rise)+'deg)'
  }
- snapshot();addEventListener('resize',snapshot)
- function animate(t){
-  requestAnimationFrame(animate)
-  if(document.documentElement.dataset.gaState==='paused')return
-  const quiet=reduced.matches, dt=quiet?1:Math.min(1,Math.max(0,(t-start)/600))
-  const pop=Math.sin(dt*Math.PI)*(1-dt)
-  if(actor){
-   actor.setAttribute('transform','translate(0 '+(quiet?0:-24*pop)+') rotate('+(quiet?0:30*pop)+')')
-   // Keep the reading still as the guide reacts, including on a live motion setting change.
-   for(const el of waves)el.setAttribute('transform','translate('+(quiet?0:18*Math.sin(t/540))+',0)')
-   for(const el of birds)el.setAttribute('transform','translate(0,'+(quiet?0:11*Math.sin(t/490))+')')
+ function step(){
+  if(!actor||paused())return
+  const now=performance.now()
+  elapsed+=Math.max(0,now-last)
+  last=now
+  if(elapsed>=520||!actor.isConnected)return stop()
+  paint()
+  frame=requestAnimationFrame(step)
+ }
+ function sync(){
+  cancelAnimationFrame(frame)
+  if(!actor||paused())return
+  last=performance.now()
+  frame=requestAnimationFrame(step)
+ }
+ window.stageAction=action=>{
+  stop()
+  if(!action||reduced.matches)return
+  actor=document.querySelector('#scene .navigator')
+  if(!actor)return
+  elapsed=0
+  paint()
+  sync()
+ }
+ reduced.addEventListener('change',()=>{if(reduced.matches)stop()})
+ document.addEventListener('visibilitychange',sync)
+ new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-ga-state']})
+})()
+// Small ripples drift behind the map. Keep the chart sharp and redraw only
+// the patches covered by the previous crests. No continuous animation loop.
+;(()=>{
+ const canvas=document.getElementById('stage'),ctx=canvas.getContext('2d')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const base=document.createElement('canvas'),patches=[]
+ let timer
+ function restore(){
+  ctx.save()
+  ctx.resetTransform()
+  ctx.globalAlpha=1
+  for(const box of patches)ctx.drawImage(base,...box,...box)
+  patches.length=0
+  ctx.restore()
+ }
+ let busyUntil=0,waterStep=0
+ function prioritizeInput(){busyUntil=performance.now()+220}
+ for(const event of ['pointerdown','pointerup','keydown','click']){
+  document.addEventListener(event,prioritizeInput,{capture:true,passive:true})
+ }
+ function tide(){
+  if(performance.now()<busyUntil)return
+  restore()
+  const width=innerWidth,height=innerHeight,d=devicePixelRatio
+  const time=++waterStep*.12
+  const size=Math.max(6,Math.min(14,width/80))
+  const banks=Array.from(document.querySelectorAll('header,aside,.bar,#clue'),e=>e.getBoundingClientRect())
+  ctx.save()
+  ctx.strokeStyle='#8debd9'
+  ctx.lineCap='round'
+  ctx.lineWidth=Math.max(2,size*.32)
+  for(let i=0;i<80;i++){
+   const x=(width*((i*.618)%1)+time*22)%(width+size*2)-size
+   const y=height*((i*.3827)%1)+Math.sin(time*1.7+i)*13
+   const gap=Math.min(...banks.map(r=>Math.max(r.left-x,x-r.right,r.top-y,y-r.bottom)))
+   if(gap<size)continue
+   ctx.globalAlpha=.4*Math.min(1,(gap-size)/18)
+   ctx.beginPath()
+   ctx.moveTo(x-size,y)
+   ctx.quadraticCurveTo(x-size*.5,y+size*.6,x,y)
+   ctx.quadraticCurveTo(x+size*.5,y-size*.6,x+size,y)
+   ctx.stroke()
+   const pad=Math.ceil(size*d*1.4)+2
+   patches.push([Math.floor(x*d)-pad,Math.floor(y*d)-pad,2*pad,2*pad])
   }
-  // Use a common timeline for particles. Never accumulate the delay of a skipped frame.
-  const tick=Math.floor(t/64)*64
-  if(tick===last)return
-  last=tick
-  const w=innerWidth,h=innerHeight
-  c.globalAlpha=1;c.drawImage(base,0,0,w,h)
-  if(quiet)return
-  c.fillStyle=getComputedStyle(document.body).getPropertyValue('--hi')
-  // Keep the court continuous beneath the controls. Dim the drifting
-  // lights as they approach a reading and extinguish them before its edge.
-  const margins=[...document.querySelectorAll('aside, #clue, header, .bar')]
-    .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height)
-  const radius=Math.max(3,Math.min(9,w/165))
-  for(let i=0;i<72;i++){
-   const x=(w*(i*.618%1)+tick*.026)%w,y=h*(i*.3827%1)+Math.sin(tick/710+i)*18
-   const gap=Math.min(...margins.map(r=>Math.max(r.left-x,x-r.right,r.top-y,y-r.bottom)))
-   if(gap<=radius)continue
-   c.globalAlpha=.36*Math.min(1,(gap-radius)/24)
-   c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.fill()
-  }
+  ctx.restore()
+ }
 
+ document.addEventListener('voyagestart',()=>{
+  waterStep=0
+  busyUntil=performance.now()+220
+  restore()
+  sync()
+ })
+ function sync(){
+  clearInterval(timer)
+  if(document.documentElement.dataset.gaState==='ready'){
+   waterStep=0
+   restore()
+  }
+  if(reduced.matches){
+   ctx.save()
+   ctx.resetTransform()
+   ctx.globalCompositeOperation='copy'
+   ctx.globalAlpha=1
+   ctx.drawImage(base,0,0)
+   ctx.restore()
+   patches.length=0
+   return
+  }
+  if(document.hidden||document.documentElement.dataset.gaState==='paused')return
+  timer=setInterval(tide,120)
  }
- requestAnimationFrame(animate)
+ function resize(){
+  patches.length=0
+  base.width=canvas.width
+  base.height=canvas.height
+  base.getContext('2d').drawImage(canvas,0,0)
+  sync()
+ }
+ resize()
+ addEventListener('resize',resize)
+ document.addEventListener('visibilitychange',sync)
+ reduced.addEventListener('change',sync)
+ new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-ga-state']})
 })()

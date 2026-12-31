@@ -1,6 +1,62 @@
 // Render only from rule state, including after restart, replay and hint requests.
-function fieldScene(s,flow){
- const svg=document.querySelector('#scene>svg')
+
+// All three stamps are identical across rounds. Their preparation never reads
+// the estimate, rules or verdict. The vector receipt remains the text source
+// and fallback. Keep the chart out of these small composited layers.
+const receiptStamps=new WeakMap()
+function prepareStamps(layer){
+ const stamps=new Map()
+ for(const [caption,color] of [['松开送出','#ffd26b'],['调查送达','#7cf6d7'],['调查退回','#ff847c']]){
+  const stamp=document.createElement('canvas')
+  const scale=Math.max(2,Math.ceil(devicePixelRatio))
+  stamp.width=288*scale
+  stamp.height=72*scale
+  stamp.className='receipt-stamp'
+  stamp.setAttribute('aria-hidden','true')
+  const ctx=stamp.getContext('2d')
+  if(!ctx||!ctx.roundRect)return
+  ctx.scale(scale,scale)
+  ctx.beginPath()
+  ctx.roundRect(23,6,242,60,16)
+  ctx.fillStyle=color
+  ctx.fill()
+  ctx.strokeStyle=ctx.fillStyle='#10233e'
+  ctx.lineWidth=3
+  ctx.stroke()
+  ctx.textAlign='center'
+  ctx.font='750 27px "PingFang SC",system-ui,sans-serif'
+  ctx.fillText(caption,144,46)
+  stamps.set(caption,stamp)
+ }
+ layer.after(...stamps.values())
+ receiptStamps.set(layer,stamps)
+}
+function showStamp(layer,caption){
+ const stamps=receiptStamps.get(layer)
+ if(!stamps)return
+ const active=stamps.get(caption)
+ if(active===stamps.active)return
+ if(stamps.active)stamps.active.style.opacity='0'
+ if(active)active.style.opacity='1'
+ if(Boolean(active)!==Boolean(stamps.active)){
+  layer.style.opacity=active?'0':'1'
+  layer.firstElementChild.style.display=active?'none':''
+ }
+ stamps.active=active
+}
+function writeReceipt(layer,caption,color,preview=false){
+ showStamp(layer,caption)
+ const paper=layer.querySelector('rect'),label=layer.querySelector('text')
+ const outcome=caption==='调查送达'||caption==='调查退回'
+ const fill=preview?'#ffd26b':outcome?color:'#10233e'
+ if(outcome)color='#10233e'
+ if(paper.getAttribute('fill')!==fill)paper.setAttribute('fill',fill)
+ if(paper.getAttribute('stroke')!==color)paper.setAttribute('stroke',color)
+ if(label.getAttribute('fill')!==color)label.setAttribute('fill',color)
+ if(label.textContent!==caption)label.textContent=caption
+}
+function fieldScene(s,flow,pressed,release){
+ const svg=document.querySelector('#scene>svg .chart')
  if(!svg||s.drill)return
  const held=s.end==='pass',failed=s.end==='fail',live=flow==='playing'&&!s.end
  const ink='#10233e',gold='#ffd26b',mint='#7cf6d7',rose='#ff847c',paper='#fff7dc'
@@ -27,7 +83,15 @@ function fieldScene(s,flow){
   clue.textContent=msg+(s.remaining>0?' · 余 '+s.remaining+' 次':'')
  }
  function reading(str){
-  overlay(at(360,384,el('rect',{x:-121,y:-30,width:242,height:60,rx:16,fill:ink,stroke:tone,'stroke-width':3})+text(0,10,str,tone,27)))
+  const layer=svg.closest('#scene').querySelector('.slip')
+  const markup=at(360,384,el('rect',{x:-121,y:-30,width:242,height:60,rx:16,fill:ink,stroke:tone,'stroke-width':3})+text(0,10,str,tone,27))
+  if(!layer)overlay(markup)
+  else if(!layer.firstElementChild){
+   layer.innerHTML=markup
+   prepareStamps(layer)
+   if(s.end)writeReceipt(layer,str,tone)
+  }
+  else writeReceipt(layer,str,tone)
  }
  if(live)svg.addEventListener('click',event=>{
   const object=event.target.closest('[data-touch]')
@@ -39,12 +103,121 @@ function fieldScene(s,flow){
  })
   const l=Trip.level(s),v=Trip.selected(s)
  // A sampled village stays put. The flags track the projection, not the sample.
- const tip=87+300*v[0]/l.N
- overlay(line('M'+tip+' 96v-26',paper,4)+line('M'+tip+' 71h20l-9 8h-11',gold,5))
+ // Keep the sample fixed. The flag and survey boat follow the estimate.
+ if(live){
+  const {n}=Expedition.view(l,v)
+  const village=svg.querySelector('[data-tool="0"]')
+  const ship=svg.querySelector('.field[data-deploy]')
+  const rows=Math.ceil(n/10)
+  village.insertAdjacentHTML('afterbegin',el('rect',{x:80,y:120,width:316,height:30*rows+12,rx:12,fill:ink,'fill-opacity':.28,stroke:paper,'stroke-width':3,'stroke-dasharray':'9 6'}))
+  if(rows>2)village.setAttribute('transform','translate(0 17) scale(1 .84)')
+  const next=l.dials[0][1][(s.pos[0]+1)%l.dials[0][1].length]
+  if(rows===1){
+   village.insertAdjacentHTML('beforeend',at(234,209,
+    line('M-133 0H145',ink,38)+text(6,10,'点房屋 → '+next+'户',paper,31)))
+  }
+  const flagX=83+300*v[0]/l.N
+  overlay(at(flagX,84,line('M0 14V-16',ink,6)+line('M0 -16h35l-10 9 10 9H0Z',ink,2,{fill:gold})))
+  ship.insertAdjacentHTML('afterbegin',el('rect',{x:355,y:253,width:161,height:86,fill:'transparent'}))
+ // The loaded boat itself is the keyboard, mouse and touch target.
+ const fee='花 '+n+' 枚'
+ svg.ownerSVGElement.setAttribute('role','group')
+ ship.setAttribute('role','button')
+ ship.setAttribute('tabindex','0')
+ ship.setAttribute('aria-label','调查船，点船送出，提交调查，'+fee+(s.remaining>0?'，余 '+s.remaining+' 次':''))
+ ship.setAttribute('aria-describedby','guide')
+ ship.dataset.gaAction='go'
+ const activate=()=>ship.dispatchEvent(new MouseEvent('click',{bubbles:true}))
+ ship.addEventListener('keydown',event=>{
+  if(!['Enter',' '].includes(event.key)||event.repeat)return
+  event.preventDefault()
+  activate()
+ })
+ // Keep normal keyboard, mouse and assistive clicks. For a single tap,
+ // consume the compatibility click only when we own this touch sequence.
+ // The fixed label mirrors the boat. Keep one accessible control and
+ // one focus stop, with both the action and its cost in the boat's name.
+ const sign=at(624,314,line('M-55 0H55',ink,48)+text(0,10,'点船送出',gold,30),
+  {'data-ga-preview':'','data-ga-impact':'high'})
+ const plate=el('rect',{x:544,y:286,width:160,height:120,rx:16,fill:ink,stroke:gold,'stroke-width':3})
+ place(el('g',{'data-send-label':'','aria-hidden':'true'},plate+sign+
+  at(624,371,text(0,10,fee,n>l.n?rose:paper,30))))
+ const label=svg.querySelector('[data-send-label]')
+ label.addEventListener('click',activate)
+ for(const surface of [ship,label]){
+ let finger=null
+ surface.addEventListener('touchstart',event=>{
+  finger=event.touches.length===1?event.touches[0].identifier:null
+ },{passive:true})
+ surface.addEventListener('touchcancel',()=>{finger=null},{passive:true})
+ surface.addEventListener('touchend',event=>{
+  const id=finger
+  finger=null
+  if(id===null||!event.cancelable)return
+  const point=Array.from(event.changedTouches).find(t=>t.identifier===id)
+  if(!point)return
+  event.preventDefault()
+  if(event.touches.length||!pressed()||
+     !surface.contains(document.elementFromPoint(point.clientX,point.clientY))){
+   release()
+   return
+  }
+  activate()
+ },{passive:false})
+ }
+  // Projected survey forms travel on the boat. Never alter the observed sample.
+ const count=v[0],folders=Math.ceil(count/10)
+ const boat=ship.querySelector('g')
+ const cols=l.N<=200?4:6,w=114/cols,h=cols===4?25:14
+ boat.querySelectorAll('rect').forEach(node=>node.remove())
+ const cargo=Array.from({length:folders},(_,i)=>{
+  const x=-61+(i%cols)*w,y=-13-Math.floor(i/cols)*h
+  const width=Math.min(10,count-10*i)*(w-2)/10
+  return at(x,y,line('M0 0v-'+(h-2)+'h'+width+'V0Z',ink,2,{fill:i%2?paper:mint})+
+   line('M3 -'+(h-6)+'h'+Math.max(1,width-6),ink,2))
+ }).join('')
+ boat.insertAdjacentHTML('beforeend',cargo)
+ const offset=24*count/l.N
+ boat.setAttribute('transform','translate(437 '+(298+offset)+')')
+ 
+ if(s.action!=='hint')clue.textContent+=' · 船载估计表，每包10户'+(count%10?'，半包5户':'')
+ }
  const ratio=v[1]??100*v[0]/l.N
  const angle=ratio*Math.PI/50-Math.PI/2
  overlay(line('M554 183m'+(54*Math.cos(angle))+' '+(54*Math.sin(angle))+'l'+(36*Math.cos(angle))+' '+(36*Math.sin(angle)),paper,5))
- reading(s.end?(held?'调查送达':'调查退回'):'全岛 '+l.N+' 户')
+ // Move the survey vessel between the smallest and largest estimate buoys.
+ // Keep the observed houses fixed. The wake belongs to the vessel, not the sample.
+  const choices=l.dials[0][1],lo=Math.min(...choices),hi=Math.max(...choices)
+  const left=v.length>2?308:95,right=449
+  const stops=choices.map(c=>dot(left+(right-left)*(c-lo)/(hi-lo),342,5,c===v[0]?gold:paper,ink,2)).join('')
+  const mooring=el('g',{'pointer-events':'none','data-mooring':v[0]},
+    line('M'+left+' 342H'+right,ink,4)+stops)
+ if(s.end)overlay(mooring)
+ if(live){
+  const vessel=svg.querySelector('.field[data-deploy]')
+  const deck=vessel.querySelector('g')
+  const berth=left+(right-left)*(v[0]-lo)/(hi-lo)
+  const depth=311+8*v[0]/l.N
+  const hitBox=vessel.querySelector('rect')
+  hitBox.setAttribute('x',berth-78)
+  hitBox.setAttribute('y',depth-65)
+  hitBox.setAttribute('height',102)
+  deck.setAttribute('transform','translate('+berth+' '+depth+')')
+  deck.setAttribute('data-survey-vessel','')
+  deck.insertAdjacentHTML('beforeend',el('text',{x:0,y:14,fill:ink,
+    'text-anchor':'middle','font-size':29,'font-weight':800,
+    'data-ga-preview':'','data-ga-impact':'high'},'提交调查'))
+  vessel.insertAdjacentHTML('beforebegin',mooring+el('g',{'pointer-events':'none'},
+    line('M'+(berth-65)+' '+(depth+14)+'q-15 7 -30 0',mint,4)))
+ }
+ // A skiff marks the boundary of the highlighted fraction of the lagoon.
+ if(v.length>1){
+  const x=554+71*Math.cos(angle),y=183+71*Math.sin(angle)
+  const skiff=at(x,y,line('M-20 -3H20L11 9H-10Z',ink,3,{fill:mint})+
+   line('M-2 -4V-24L14 -10H-2Z',ink,3,{fill:rose}),{'data-skiff':''})
+  overlay(skiff)
+ }
+ reading(s.end?(held?'调查送达':'调查退回'):'估计 '+v[0]+'/'+l.N+'户')
  guide('点房屋调户数'+(v.length>1?'，点扇区调占比':'')+(v.length>2?'，左下换样本':'')+'，点船送出')
  if(s.end){
   const boat=at(425,313,line('M-46 -8H45L27 16H-28Z',ink,4,{fill:held?mint:rose})+
@@ -99,9 +272,37 @@ function dialControl(l,v,s,i,focused){
  return html.replace('aria-label="'+esc(now)+'"','aria-label="'+esc(now+'，'+hint)+'"')
    .replace('</span>','<small class="upcoming">'+esc(hint)+'</small></span>')
 }
-function draw(){
+// A confirmed order gets a receipt immediately. Keep the clickable scene
+// inert until the next paint has replaced it with the full result.
+function acknowledgeDelivery(){
+ // Both modes commit the receipt before rebuilding the chart. The
+ // receipt is static. Reduced motion still disables the chart animations.
+ const end=game.S.end
+ const chart=$('scene').firstElementChild
+ const slip=$('scene').querySelector('.slip')
+ if(!end||!slip?.querySelector('text')||!chart)return false
+ const ok=end==='pass'
+ const hue=ok?'#7cf6d7':'#ff847c'
+ const message=slip.querySelector('text')
+ writeReceipt(slip,ok?'调查送达':'调查退回',hue)
+ $('panel').inert=true
+ const ship=chart.querySelector('[data-deploy]')
+ if(ship){
+  ship.removeAttribute('data-ga-action')
+  ship.setAttribute('role','img')
+  ship.setAttribute('aria-label',message.textContent)
+  ship.setAttribute('aria-disabled','true')
+  ship.setAttribute('tabindex','-1')
+ }
  cancelAnimationFrame(frame)
- const s=game.S,live=api.status()==='playing',focusId=document.activeElement?.dataset?.gaAction
+ frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(draw)})
+ return true
+}
+function draw(){
+ if(pendingReceipt)release()
+ cancelAnimationFrame(frame)
+ $('panel').inert=false
+ const s=game.S,live=api.status()==='playing',focusId=document.activeElement?.dataset?.gaAction||(document.activeElement?.hasAttribute('data-deploy')?'go':null)
  if(!live)flowTo('ended')
  else if(flow==='ended')flowTo('playing')
  if(s.drill){training(s,live);return}
@@ -110,50 +311,78 @@ function draw(){
  $('title').textContent=api.status()==='won'?'六关全通！':l.title
  $('grade').textContent=(s.i+1)+' / 6'+(' · 估计 '+T.values(T.level(s),s.pos)[0]+' 户')
  $('steps').innerHTML=P.levels.map((_,i)=>'<i class="'+(i<s.i||done&&i===s.i?'past':i===s.i?'now':'')+'"></i>').join('')
- $('scene').innerHTML=showScene(s,lastAction)
+ paintChart($('scene'),s,lastAction)
  stageAction(lastAction,s);lastAction=null
  $('clue').textContent=s.end?(done?'本关通过':live?(s.remaining>0?'余 '+s.remaining+' 次':'可重试'):'本轮结束'):acted?P.then:P.goal
  if(!s.end&&s.action&&s.action!=='hint'&&!acted)$('clue').textContent+=' · 核对后'+P.then
  let count=s.remaining>0?'余 '+s.remaining+' 次':'可重试'
- $('panel').innerHTML='<div class="brief">'+esc(l.brief)+'</div><div class="dials">'+l.dials.map(([name,opts,unit],i)=>
+ if(!s.end)$('panel').innerHTML='<div class="brief">'+esc(l.brief)+'</div><div class="dials">'+l.dials.map(([name,opts,unit],i)=>
   dialControl(l,v,s,i,first&&i===0)).join('')+'</div>'
  $('feedback').className=done?'good':s.end?'bad':''
  $('feedback').innerHTML='<span id="guide" data-ga-preview'+(s.end==='fail'?' data-ga-cause="fail"':acted?' data-ga-confirmed="x"':'')+'></span>'
  const info=s.action==='hint'?l.hint:first?P.open:acted?P.confirm:P.preview?.(l,v,s)||'再点切换 · '+count
  $('guide').textContent=s.end?s.msg:info.replace('点岛下方的户数按钮选估计值','点岛上房屋调估计户数').replace('，点下方数字直选','').replace('点下方数字选户数','点房屋调户数').replace('数字选户数','房屋调户数')
- $('actions').innerHTML=s.end?button(done?'next':'retry',done?(s.i===5?'再玩一轮':'下一关'):live?(s.i<2?'复位重试':'保留设置重试'):'从头再来','primary'):button('go',P.go+(s.remaining>0?' · '+count:''),'secondary')
+ $('actions').innerHTML=s.end?button(done?'next':'retry',done?(s.i===5?'再玩一轮':'下一关'):live?(s.i<2?'复位重试':'保留设置重试'):'从头再来','primary'):''
  if(s.end){
   $('actions').firstElementChild.dataset.gaUi=done&&s.i===5||!live?'restart':done?'next':'retry'
   $('panel').innerHTML=''
  }
- fieldScene(s,flow)
+ fieldScene(s,flow,()=>Boolean(pendingReceipt),release)
  if(focusId){
   const focus=document.querySelector('[data-ga-action="'+focusId+'"]:not(:disabled)')||document.querySelector('#panel button,#actions button')||$('reset')
   focus.focus({preventScroll:true})
  }
 }
-function start(){flowTo('playing');draw()}
-function reset(){api.reset(1);flowTo('ready');draw();$('start').focus()}
-function pause(){if(flow==='playing'){flowTo('paused');$('rest').showModal()}}
+function start(){flowTo('playing');document.dispatchEvent(new Event('voyagestart'));draw()}
+function reset(){release();api.reset(1);flowTo('ready');draw();$('start').focus()}
+function pause(){if(flow==='playing'){release();flowTo('paused');$('rest').showModal()}}
 function resume(){$('rest').close();flowTo('playing');$('pause').focus()}
+// Highlight the transfer slip on press. Only a confirmed click changes the estimate.
+const control='button[data-ga-action]:enabled,[data-tool],[data-deploy],[data-send-label]'
+let pendingReceipt=null
 function release(){
- clearTimeout(releaseTimer);$('scene').classList.remove('pressed')
- if(held){held.removeAttribute('style');held=null}
+ if(pendingReceipt){
+  const {slip,caption,color}=pendingReceipt
+  if(slip.isConnected&&!game.S.end)writeReceipt(slip,caption,color)
+  pendingReceipt=null
+ }
+ $('feedback').classList.remove('holding')
+ clearTimeout(releaseTimer)
+ if(held!=null)$('scene').classList.toggle('pressed',held)
+ held=null
 }
-function acknowledge(e){
- if(!e.target.closest('button[data-ga-action]:enabled,[data-tool],[data-deploy]')||flow!=='playing'||e.isPrimary===false||e.touches?.length>1)return
- release();held=document.querySelector('#scene .field')
- if(held)$('scene').classList.add('pressed')
-}
-document.addEventListener('pointerdown',acknowledge,true)
-$('scene').addEventListener('touchstart',acknowledge,{capture:true,passive:true})
-window.addEventListener('touchcancel',release)
-window.addEventListener('pointerup',()=>{if(held)releaseTimer=setTimeout(release,240)})
-for(const ev of ['pointercancel','blur'])window.addEventListener(ev,release)
+document.addEventListener('pointerdown',e=>{
+ if(e.isPrimary===false||e.button!==0)return
+ release()
+ if(flow!=='playing'||!e.target.closest(control))return
+ held=$('scene').classList.contains('pressed')
+ const vessel=e.target.closest('[data-deploy][data-ga-action="go"],[data-send-label]')
+ if(vessel&&!game.S.end){
+  const slip=$('scene').querySelector('.slip'),label=slip.querySelector('text')
+  pendingReceipt={slip,caption:label.textContent,color:label.getAttribute('fill')}
+  writeReceipt(slip,'松开送出','#10233e',true)
+  return
+ }
+ $('feedback').classList.add('holding')
+ $('scene').classList.toggle('pressed',!held)
+},{capture:true,passive:true})
+window.addEventListener('pointerup',e=>{
+ if(held==null||e.isPrimary===false)return
+ if(!e.target.closest(control))release()
+ else releaseTimer=setTimeout(release,250)
+})
+for(const ev of ['pointercancel','touchcancel','blur'])window.addEventListener(ev,release)
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-ga-action]'),o=e.target.closest('[data-tool],[data-deploy]')
  if(!b&&!o||b?.disabled||o&&(flow!=='playing'||game.S.end))return
- release()
+ clearTimeout(releaseTimer)
+ if(pendingReceipt){
+  if(o?.dataset.deploy)pendingReceipt=null
+  else release()
+ }
+ if(held==null&&!o?.dataset.deploy)$('scene').classList.toggle('pressed')
+ $('feedback').classList.remove('holding')
+ held=null
  const id=b?b.dataset.gaAction:o.dataset.deploy?'go':T.ids[+o.dataset.tool]
  if(o?.dataset.choice&&(id==='x'||id==='y')){
    const dialIndex=id==='x'?0:1
@@ -164,11 +393,16 @@ document.addEventListener('click',e=>{
    for(let j=0;j<ticks;j++)if(!api.step(id))return
   }else if(flow==='ended'){api.reset(1);flowTo('playing')}
  else if(flow!=='playing'||!api.step(id))return
+ if(id==='go' && acknowledgeDelivery())return
  const house=e.target.closest('[data-house]')?.dataset.house
  draw()
  if(house!==undefined){
   const ring=$('scene').querySelector('[data-house="'+house+'"] .tapRing')
-  if(ring){ring.setAttribute('visibility','visible');setTimeout(()=>ring.remove(),650)}
+  if(ring){
+   clearTimeout(ring.fade)
+   ring.setAttribute('visibility','visible')
+   ring.fade=setTimeout(()=>ring.setAttribute('visibility','hidden'),650)
+  }
  }
  if(id==='wait'&&!game.S.end)$('guide').textContent=T.level(game.S).hint
 })
