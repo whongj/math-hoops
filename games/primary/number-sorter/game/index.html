@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN" data-ga-flow="off" data-ga-state="ready">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>号码分拣站</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main data-ga-art-stage data-ga-world>
+  <canvas id="depot" aria-hidden="true"></canvas>
+  <div id="belts" aria-hidden="true"><i></i><i></i></div>
+  <header>
+    <h1><span data-ga-copy="title">号码分拣站</span><small data-ga-copy="subtitle">分类盖章</small></h1>
+    <div id="round"></div>
+    <button id="help-open" aria-label="操作说明与新题">？</button>
+    <button data-ga-ui="pause" id="pause" aria-label="暂停" hidden></button>
+    <button data-ga-ui="reset" id="again" aria-label="重开" hidden></button>
+  </header>
+  <div id="room">
+    <section id="dispatch" aria-label="寄信台">
+      <p data-ga-goal id="goal"></p>
+      <div id="clerk">
+        <svg id="bird" viewBox="0 0 340 142" aria-hidden="true" data-ga-art-actor="postbird">
+          <path d="M18 128H321" stroke="#08313a" stroke-width="14" stroke-linecap="round"/>
+          <g id="postbird" stroke="#112f49" stroke-width="4" stroke-linejoin="round">
+            <g id="courier"><path d="M59 94L28 102L11 95Q19 124 60 118" fill="#5685b7"/>
+            <path d="M49 117L45 128H56M83 117L79 128H90" fill="none" stroke="#ffad49" stroke-width="6"/>
+            <path d="M44 68C21 94 32 126 74 123S115 93 105 70C129 25 42 13 44 68" fill="#b9e1ec"/>
+            <path d="M62 82Q64 125 98 112L107 97Q109 85 104 76Z" fill="#fff1c8" stroke="none"/>
+            <path d="M44 71L102 72L91 86L49 81Z" fill="#f16a48"/>
+            <path d="M48 80Q5 77 29 113Q62 112 63 85" fill="#76a7ce"/>
+            <path d="M103 51L127 63L101 69" fill="#ffb343"/>
+            <path d="M41 45L29 24Q55 2 103 14L107 34L130 37Q104 49 41 45Z" fill="#206992"/>
+            <path d="M44 38H104" stroke="#ffd666" stroke-width="6"/>
+            <rect x="61" y="16" width="26" height="17" rx="3" fill="#ffdf82" stroke-width="2"/>
+            <path d="M62 17L74 26L87 17" fill="none" stroke-width="2"/>
+            <path d="M62 59v3M89 57v3" stroke-linecap="round" stroke-width="8"/>
+            <path d="M49 67h10" stroke="#ff8f72" stroke-width="5" stroke-linecap="round"/></g>
+          </g>
+          <g id="mail" stroke="#502f29" stroke-width="3" stroke-linejoin="round">
+            <rect x="143" y="23" width="180" height="100" rx="7" fill="#f5a14c"/>
+            <path d="M144 115L231 48L322 115" fill="#ffe18c"/>
+            <path d="M143 27L232 89L323 27" fill="#fff2c2"/>
+            <path d="M151 31H314M151 115H314" stroke="#ce4436" stroke-width="6" stroke-dasharray="13 12"/>
+            <g id="wax"></g>
+          </g>
+          <g id="stamp"></g>
+        </svg>
+        <div id="lives" aria-label="寄出机会"></div>
+      </div>
+      <div id="notice">
+        <p id="feedback" role="status" data-ga-feedback></p>
+        <p id="cue"></p>
+      </div>
+    </section>
+    <section id="rack" aria-label="号码信与分类筐">
+      <svg id="route" viewBox="0 0 580 228" role="img" hidden>
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#60bcd9"/><stop offset="1" stop-color="#ffecae"/>
+          </linearGradient>
+          <g id="parcel" stroke="#663223" stroke-width="3" stroke-linejoin="round">
+            <rect width="82" height="52" rx="5" fill="#ffc35c"/>
+            <path d="M2 47L40 13L80 47M1 4L41 34L81 4" fill="#fff2c2"/>
+            <circle cx="41" cy="32" r="7" fill="#d74e34"/>
+          </g>
+        </defs>
+        <rect width="580" height="228" fill="url(#sky)"/>
+        <circle cx="86" cy="61" r="37" fill="#ffde61"/>
+        <path fill="#fff8dc" d="M4 79Q12 49 41 57Q60 14 91 60Q114 51 124 79ZM340 54Q345 25 372 34Q394 0 419 36Q451 34 459 54Z"/>
+        <path fill="#519486" d="M0 159L80 108L170 157L285 93L415 149L540 81L580 94V228H0Z"/>
+        <path fill="#8ec770" d="M0 177Q100 140 250 180T580 160V228H0Z"/>
+        <path d="M335 228Q330 191 492 150L518 174Q410 193 436 228Z" fill="#f8d58e"/>
+        <g stroke="#563536" stroke-width="5" stroke-linejoin="round">
+          <path fill="#ffefd2" d="M439 171V98L499 48L559 98V171Z"/>
+          <path fill="#e96340" d="M419 98L498 30L577 98L563 105L498 54L432 105Z"/>
+          <path fill="#32718a" d="M488 171V124Q504 98 521 124V171Z"/>
+          <path fill="#ffcb56" d="M450 115H473V137H450ZM533 115H551V137H533Z"/>
+        </g>
+        <path d="M30 150Q194 19 366 116" fill="none" stroke="#fffbe4" stroke-width="5" stroke-dasharray="10 10"/>
+        <g id="destination"></g>
+        <g id="flight" stroke="#112f49" stroke-width="4" stroke-linejoin="round">
+          <use href="#courier"/>
+          <path id="wing" d="M60 97Q4 117 6 60Q34 87 65 84Z" fill="#79aed8"/>
+        </g>
+        <g id="cargo"></g>
+      </svg>
+      <div id="letters"></div>
+      <div id="bins"></div>
+      <div id="counter"><div id="tools"></div><div id="post"></div></div>
+    </section>
+  </div>
+  <nav id="practice-bar" aria-label="练习选择" hidden>
+    <button class="pick-mode">换难度</button><a id="new-set">换一组</a><a href="?">回主线</a>
+  </nav>
+</main>
+<form hidden id="apply"><strong>换个情境 · 选做</strong><label for="answer"></label><input id="answer" autocomplete="off" inputmode="numeric" placeholder="只填数字"><button type="submit">验证答案</button><p role="status"></p></form>
+<dialog id="help" aria-label="操作说明与新题"><small id="profile"></small>
+<p id="how">每封信选一个奇偶筐、一个质合筐，再点齐符合的倍数筐。点亮的筐再点一次可撤回。点信换号码，原来的选择会保留。整批寄出，错三次退件。<br>第一关只要还有信没选奇偶或质合，就能免费预检。预检后直接再点邮筒会正式寄出，错了扣一次。第二、三关和整批练习直接寄出，没有免费预检。第二、三关可单独清空当前信的邮戳，不返还次数。暂停后可重开本关。</p>
+<p>按 Tab 选中物件，用空格或回车操作。按 Esc 暂停或继续。切换模式会重开。</p>
+<button class="pick-mode">选练习</button>
+<button class="choose-profile" hidden>学习编号</button>
+<button id="help-close">返回</button></dialog>
+<dialog id="opening" aria-labelledby="welcome">
+<h2 id="welcome">号码分拣站</h2>
+<div id="intro"><p>帮信鸽给每封信分筐。</p>
+<p>① 点奇数或偶数。<br>② 选质数、合数或非质非合。<br>③ 点齐符合的倍数筐。</p>
+<p>点信换号，点红邮筒预检或寄出。</p></div>
+<button id="start" data-ga-ui="start">开工</button>
+<button class="pick-mode">选练习</button>
+<p id="profile-current" role="status"></p>
+<button class="choose-profile" hidden>学习编号</button>
+</dialog>
+<dialog id="profiles" aria-labelledby="profile-heading">
+<h2 id="profile-heading">本机学习编号</h2>
+<p id="profile-active"></p>
+<p>与同一浏览器的数学游戏中心共用。切换后会重新载入，未寄出的信不保存。</p>
+<button id="make-profile">生成新编号</button>
+<button id="leave-profile">切为游客</button>
+<section id="profile-saved" hidden>
+<h3>本标签页生成的编号</h3>
+<div id="profile-list"></div>
+</section>
+<p id="profile-error" role="alert"></p>
+<button id="profile-close">返回</button>
+</dialog>
+<dialog id="modes" aria-labelledby="modes-title">
+<h2 id="modes-title">练习邮局</h2>
+<p>练习不计入学习档案。换模式会重开。</p>
+<h3>分步训练</h3>
+<nav aria-label="分步训练">
+  <a href="?difficulty=0&amp;seed=100000">初级 · 奇偶</a>
+  <a href="?difficulty=1&amp;seed=100000">中级 · 加上质合</a>
+  <a href="?difficulty=2&amp;seed=100000">高级 · 再加倍数</a>
+</nav>
+<h3>整批分拣</h3>
+<nav aria-label="整批分拣">
+  <a href="?practice=full&amp;difficulty=0&amp;seed=100000">初级</a>
+  <a href="?practice=full&amp;difficulty=1&amp;seed=100000">中级</a>
+  <a href="?practice=full&amp;difficulty=2&amp;seed=100000">高级</a>
+</nav>
+<button id="modes-close">返回</button><a href="?">三关主线</a>
+</dialog>
+<dialog id="rest" aria-label="休息一下">
+<h2>分拣暂停</h2>
+<button id="resume" data-ga-ui="resume">继续</button>
+<button id="restart" data-ga-ui="reset">重开</button>
+</dialog>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="archive.js"></script>
+<script src="play.js"></script>
+</body>
+</html>
